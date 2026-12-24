@@ -1,5 +1,5 @@
 const scope=self.registration.scope;
-const name='lvxu:'+new URL(scope).pathname+':', cacheName=name+'v1.3.1';
+const name='lvxu:'+new URL(scope).pathname+':', cacheName=name+'v1.4.0';
 const assets=['./','./index.html','./manifest.webmanifest','./icon180.png','./icon192.png','./icon512.png'];
 const urls=assets.map(p=>new URL(p,scope).href);
 self.addEventListener('install', event=>event.waitUntil((async()=>{

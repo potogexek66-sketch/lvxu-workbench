@@ -137,6 +137,28 @@ dialog::backdrop{background:rgba(19,25,39,.41)}
 #calendar-transfer summary{cursor:pointer;color:var(--blue);font-size:.94rem;font-weight:600;padding:12px 0 6px}
 #calendar-transfer .controls>*{flex:1}
 #save-calendar{color:var(--blue);gap:8px}
+.clock-panel{background:var(--ice);border-radius:16px;padding:8px 13px 12px;margin:14px 0 10px}
+.clock-panel .row strong{display:flex;gap:6px;align-items:center;font-size:.97rem}
+#clock-preview{display:flex;gap:11px;align-items:center;line-height:1.4;font-size:.96rem;font-weight:600}
+#clock-preview b,.clock-sample b{font-size:1.5rem;color:var(--blue);font-variant-numeric:tabular-nums;line-height:1.25}
+#clock-preview span{min-width:0}
+#save-clock{color:var(--ink);margin-top:10px;min-height:44px;border-color:var(--ink);border-radius:13px}
+.clock-notice{margin:7px 0;padding:10px;border-radius:11px;color:var(--ink);background:#fff1ce}
+#clock-guide .sheet{padding-bottom:max(20px,env(safe-area-inset-bottom))}
+#clock-guide p.copy{font-size:.94rem;line-height:1.56}
+#clock-guide b{color:var(--blue)}
+.clock-sample{border:1.5px solid var(--ink);background:var(--ice);padding:12px 14px;border-radius:16px;margin:13px 0;display:grid;grid-template-columns:auto 1fr;gap:5px 14px;align-items:center}
+.clock-sample span{display:flex;align-items:center;gap:5px;font-size:.86rem;color:var(--muted);grid-column:1/-1}
+.clock-sample b{grid-row:2/4;font-size:1.75rem}
+.clock-sample strong{font-size:.98rem}
+.clock-sample small{font-size:.79rem}
+.clock-steps{counter-reset:step;list-style:none;padding:0;display:grid;gap:12px;margin:14px 0}
+.clock-steps li{display:grid;grid-template-columns:26px 1fr;gap:2px 9px}
+.clock-steps li::before{content:counter(step);counter-increment:step;border-radius:50%;font-size:14px;background:var(--ink);color:var(--card);height:26px;display:grid;place-items:center;grid-row:1/3}
+.clock-steps p{font-size:.9rem;color:var(--muted)}
+#clock-guide .btn{min-height:44px}
+#clock-guide .meta{margin-top:6px}
+@media(max-width:355px){.clock-sample{padding:10px;column-gap:8px}.clock-sample b{font-size:1.42rem}.clock-sample strong{font-size:.87rem}.clock-sample small{font-size:.72rem}}
 #nosave{background:#fff3cd;padding:14px 20px;text-align:center}#nosave button{color:var(--blue);text-decoration:underline}
 .brand,.wide-only{display:none}
 @media(min-width:900px){
@@ -202,6 +224,7 @@ let db,alarmReady=false,screen='home',selected=today(),week=false,filter=0,searc
 const key='lvxu.workbench.1:'+new URL('./',location.href).pathname, all=d=>db.events.filter(e=>!d||e.date===d).sort(sort), lookup=(k,id)=>db[k].find(x=>x.id===id), done=e=>e.done??(dt(e)<=new Date()), linked=id=>all().filter(e=>e.caseId===id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const glyphs={
+ bell:'M18 9a6 6 0 0 0-12 0c0 6-3 7-3 8h18c0-1-3-2-3-8M10 21a3 3 0 0 0 4 0M12 1v2',
  phone:'M5 2.5h3q1 0 1.5 1.5l1 3.5q.5 1-.5 2L8.5 11q1.5 3 4.5 4.5l1.5-1.5q1-1 2-.5l3.5 1q1.5.5 1.5 1.5v3q0 3-3.5 2.5C10 20.5 3.5 14 2.5 6Q2 2.5 5 2.5Z',
  share:'M12 15V2m-5 5 5-5 5 5M7 10H5q-2 0-2 2v8q0 2 2 2h14q2 0 2-2v-8q0-2-2-2h-2',
  home:'M3 10 12 2l9 8v11h-6v-7H9v7H3Z',
@@ -393,10 +416,10 @@ async function shareURL(system){
 
 function me(){
  let p=db.profile;
- return head('\u6211\u7684',btn('share-desk',icon('share',18)+'\u5206\u4eab\u5f8b\u5e8f','share-entry link'),false)+`<div class="row profile">${btn('photo',avatar(74),'','\u66f4\u6362\u5934\u50cf')}<div class="grow"><h2>${esc(p.name||'\u8bf7\u586b\u5199\u59d3\u540d')}</h2><p class="meta">${esc(p.firm)}</p>${link('photo','\u66f4\u6362\u5934\u50cf')}</div></div>`+card(title('profile','\u4e2a\u4eba\u8d44\u6599','\u7f16\u8f91')+[['\u59d3\u540d','name'],['\u6240\u5c5e\u5f8b\u6240','firm'],['\u6267\u4e1a\u9886\u57df','specialty'],['\u6267\u4e1a\u8bc1\u53f7','license']].map(([l,k])=>`<p class="copy">${l}\u3000\u00b7\u3000${esc(p[k]||'\u672a\u586b\u5199')}</p>`).join(''))+card(title('go:settings','\u8bbe\u7f6e','\u8fdb\u5165')+'<p class="meta">\u63d0\u9192\u3001\u901a\u8baf\u5f55\u3001\u672c\u673a\u5907\u4efd\u548c\u793a\u4f8b\u6570\u636e</p>')+`<p class="meta center">\u5f8b\u5e8f\u3000\u00b7\u30001.3.1\u3000${'\u7f51\u9875\u7248'}</p>`
+ return head('\u6211\u7684',btn('share-desk',icon('share',18)+'\u5206\u4eab\u5f8b\u5e8f','share-entry link'),false)+`<div class="row profile">${btn('photo',avatar(74),'','\u66f4\u6362\u5934\u50cf')}<div class="grow"><h2>${esc(p.name||'\u8bf7\u586b\u5199\u59d3\u540d')}</h2><p class="meta">${esc(p.firm)}</p>${link('photo','\u66f4\u6362\u5934\u50cf')}</div></div>`+card(title('profile','\u4e2a\u4eba\u8d44\u6599','\u7f16\u8f91')+[['\u59d3\u540d','name'],['\u6240\u5c5e\u5f8b\u6240','firm'],['\u6267\u4e1a\u9886\u57df','specialty'],['\u6267\u4e1a\u8bc1\u53f7','license']].map(([l,k])=>`<p class="copy">${l}\u3000\u00b7\u3000${esc(p[k]||'\u672a\u586b\u5199')}</p>`).join(''))+card(title('go:settings','\u8bbe\u7f6e','\u8fdb\u5165')+'<p class="meta">\u63d0\u9192\u3001\u901a\u8baf\u5f55\u3001\u672c\u673a\u5907\u4efd\u548c\u793a\u4f8b\u6570\u636e</p>')+`<p class="meta center">\u5f8b\u5e8f\u3000\u00b7\u30001.4\u3000${'\u7f51\u9875\u7248'}</p>`
 }
 function settings(){
- return head('\u8bbe\u7f6e')+card(`<h2>\u63d0\u9192\u4e0e\u901a\u8baf\u5f55</h2>${native?btn('permission','\u5141\u8bb8\u5e94\u7528\u901a\u77e5','btn soft under')+btn('auto',box(db.autoContact)+'\u81ea\u52a8\u6dfb\u52a0\u59d4\u6258\u4eba\u5230\u901a\u8baf\u5f55','wide hit under')+'<p class="meta">\u6388\u6743\u540e\u4fdd\u5b58\u6848\u4ef6\u65f6\uff0c\u59d3\u540d\u548c\u7535\u8bdd\u90fd\u5df2\u586b\u5199\u624d\u4f1a\u6dfb\u52a0\u3002\u5df2\u6709\u53f7\u7801\u4f1a\u8df3\u8fc7\u3002\u5220\u9664\u6848\u4ef6\u4f1a\u4fdd\u7559\u8054\u7cfb\u4eba\u3002</p>':'<p class="meta copy">\u5728\u300c\u65e5\u5386\u300d\u9009\u62e9\u65e5\u671f\uff0c\u8f7b\u70b9\u300c\u6dfb\u52a0\u5230\u65e5\u5386\u300d\uff0c\u518d\u6253\u5f00\u9884\u89c8\u5e76\u786e\u8ba4\u6dfb\u52a0\u3002\u9700\u8981\u63d0\u9192\u65f6\uff0c\u8bf7\u5728\u624b\u673a\u65e5\u5386\u4e2d\u68c0\u67e5\u65f6\u95f4\u3002\u59d4\u6258\u4eba\u540d\u7247\u53ef\u4ece\u6848\u4ef6\u8be6\u60c5\u5bfc\u51fa\u3002</p>'}`)+card(`<h2>\u672c\u673a\u8d44\u6599</h2><p class="meta copy">\u5f53\u524d\u6709 ${db.cases.length} \u4e2a\u6848\u4ef6\u548c ${db.events.length} \u6761\u65e5\u7a0b\u3002\u8d44\u6599\u53ea\u5b58\u5728\u5f53\u524d\u8bbe\u5907\u7684${native?'\u5e94\u7528\u5185':'\u6d4f\u89c8\u5668\u4e2d'}\uff0c\u8bf7\u5b9a\u671f\u5907\u4efd\u3002\u5907\u4efd\u5305\u542b\u4e2a\u4eba\u8d44\u6599\uff0c\u8bf7\u59a5\u5584\u4fdd\u7ba1\u3002</p>${btn('backup','\u5bfc\u51fa\u672c\u673a\u5907\u4efd','btn primary under')}${btn('restore','\u5bfc\u5165\u5907\u4efd','btn soft under')}`)+(db.sample?btn('clear','\u6e05\u9664\u793a\u4f8b\u6570\u636e','btn danger'):'')+(!native?`<p class="meta under copy">iPhone \u7528\u6237\u53ef\u5728 Safari \u4e2d\u9009\u62e9\u300c\u5206\u4eab\u300d\u2192\u300c\u6dfb\u52a0\u5230\u4e3b\u5c4f\u5e55\u300d\u3002\u5207\u6362\u8bbe\u5907\u3001\u6d4f\u89c8\u5668\u6216\u5165\u53e3\u524d\uff0c\u8bf7\u5148\u5bfc\u51fa\u5907\u4efd\u3002\u5404\u5165\u53e3\u7684\u8d44\u6599\u72ec\u7acb\u4fdd\u5b58\u3002</p>`:'')
+ return head('\u8bbe\u7f6e')+clockSettings()+card(`<h2>\u63d0\u9192\u4e0e\u901a\u8baf\u5f55</h2>${native?btn('permission','\u5141\u8bb8\u5e94\u7528\u901a\u77e5','btn soft under')+btn('auto',box(db.autoContact)+'\u81ea\u52a8\u6dfb\u52a0\u59d4\u6258\u4eba\u5230\u901a\u8baf\u5f55','wide hit under')+'<p class="meta">\u6388\u6743\u540e\u4fdd\u5b58\u6848\u4ef6\u65f6\uff0c\u59d3\u540d\u548c\u7535\u8bdd\u90fd\u5df2\u586b\u5199\u624d\u4f1a\u6dfb\u52a0\u3002\u5df2\u6709\u53f7\u7801\u4f1a\u8df3\u8fc7\u3002\u5220\u9664\u6848\u4ef6\u4f1a\u4fdd\u7559\u8054\u7cfb\u4eba\u3002</p>':'<p class="meta copy">\u5728\u300c\u65e5\u5386\u300d\u9009\u62e9\u65e5\u671f\uff0c\u8f7b\u70b9\u300c\u6dfb\u52a0\u5230\u65e5\u5386\u300d\uff0c\u518d\u6253\u5f00\u9884\u89c8\u5e76\u786e\u8ba4\u6dfb\u52a0\u3002\u9700\u8981\u63d0\u9192\u65f6\uff0c\u8bf7\u5728\u624b\u673a\u65e5\u5386\u4e2d\u68c0\u67e5\u65f6\u95f4\u3002\u59d4\u6258\u4eba\u540d\u7247\u53ef\u4ece\u6848\u4ef6\u8be6\u60c5\u5bfc\u51fa\u3002</p>'}`)+card(`<h2>\u672c\u673a\u8d44\u6599</h2><p class="meta copy">\u5f53\u524d\u6709 ${db.cases.length} \u4e2a\u6848\u4ef6\u548c ${db.events.length} \u6761\u65e5\u7a0b\u3002\u8d44\u6599\u53ea\u5b58\u5728\u5f53\u524d\u8bbe\u5907\u7684${native?'\u5e94\u7528\u5185':'\u6d4f\u89c8\u5668\u4e2d'}\uff0c\u8bf7\u5b9a\u671f\u5907\u4efd\u3002\u5907\u4efd\u5305\u542b\u4e2a\u4eba\u8d44\u6599\uff0c\u8bf7\u59a5\u5584\u4fdd\u7ba1\u3002</p>${btn('backup','\u5bfc\u51fa\u672c\u673a\u5907\u4efd','btn primary under')}${btn('restore','\u5bfc\u5165\u5907\u4efd','btn soft under')}`)+(db.sample?btn('clear','\u6e05\u9664\u793a\u4f8b\u6570\u636e','btn danger'):'')+(!native?`<p class="meta under copy">iPhone \u7528\u6237\u53ef\u5728 Safari \u4e2d\u9009\u62e9\u300c\u5206\u4eab\u300d\u2192\u300c\u6dfb\u52a0\u5230\u4e3b\u5c4f\u5e55\u300d\u3002\u5207\u6362\u8bbe\u5907\u3001\u6d4f\u89c8\u5668\u6216\u5165\u53e3\u524d\uff0c\u8bf7\u5148\u5bfc\u51fa\u5907\u4efd\u3002\u5404\u5165\u53e3\u7684\u8d44\u6599\u72ec\u7acb\u4fdd\u5b58\u3002</p>`:'')
 }
 function layout(){return head('\u8c03\u6574\u5de5\u4f5c\u53f0')+db.order.map((k,i)=>card(`<div class="row"><h3 class="grow">${names[k]}</h3>${[-1,1].map(v=>btn(`move:${i}:${v}`,icon(v<0?'up':'down'),'circle soft',v<0?'\u4e0a\u79fb':'\u4e0b\u79fb',i+v<0||i+v>2?'disabled':'')).join('')}</div>`)).join('')+btn('back','\u5b8c\u6210','btn primary')}
 const pages={home,calendar,cases,me,matter,hearings,settings,layout,day:()=>head('\u65e5\u7a0b\u5b89\u6392')+agenda(),tasks:()=>head('\u4eca\u65e5\u4efb\u52a1',edit())+taskCard()+(bulk?bulkFoot():plus('task:tasks:','\u6dfb\u52a0\u4efb\u52a1'))};
@@ -437,7 +460,8 @@ function bulkFoot(){return btn('bulkDelete',`\u5220\u9664\u6240\u9009\uff08${bul
 function remove(k,ids){
  const rows=db[k].filter(t=>ids.has(t.id));if(!rows.length)return;
  const word=tasksTitle[k];
- warn('\u5220\u9664'+word,`\u786e\u5b9a\u5220\u9664\u8fd9 ${rows.length} \u9879${word}\u5417\uff1f`+(k==='cases'?'\n\u5173\u8054\u65e5\u7a0b\u548c\u7cfb\u7edf\u8054\u7cfb\u4eba\u4f1a\u4fdd\u7559\u3002':''),'\u5220\u9664',async()=>{
+ const external=k==='events'&&!native&&rows.some(x=>x.clockRequest?.at>Date.now());
+ warn('\u5220\u9664'+word,`\u786e\u5b9a\u5220\u9664\u8fd9 ${rows.length} \u9879${word}\u5417\uff1f`+(k==='cases'?'\n\u5173\u8054\u65e5\u7a0b\u548c\u7cfb\u7edf\u8054\u7cfb\u4eba\u4f1a\u4fdd\u7559\u3002':'')+(external?'\n\u8bf7\u5728 iPhone\u300c\u65f6\u949f\u300d\u4e2d\u53e6\u884c\u5220\u9664\u5bf9\u5e94\u95f9\u949f\u3002':''),'\u5220\u9664',async()=>{
  const prev=JSON.stringify(db);db[k]=db[k].filter(t=>!ids.has(t.id));
  if(k==='cases'){db.events.forEach(e=>{if(ids.has(e.caseId))e.caseId=''});if(screen==='matter'){sheet.close();back()}}
  if(k==='events')for(const e of rows){if(e.source)db.hidden.push(e.source);if(e.calendar)db.deleted.push({id:e.id,calendar:e.calendar,remote:e.remote})}
@@ -468,6 +492,143 @@ function caseForm(id){
 }
 
 
+// The website hands only the local time and label to a user-owned shortcut.
+// No website callback can verify that Clock created, renamed or removed an alarm.
+const phoneClock=!native&&(/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const shortcutName='\u5f8b\u5e8f\u95f9\u949f';
+let clockAuto=false;
+function eventName(type,body){
+ const title=bare(body,type).trim();
+ return title?(type?type+'\uff1a':'')+title:''
+}
+function alarmPlan(event,now=new Date()){
+ const at=new Date(+dt(event)-60000*Math.max(0,Number(event.remind)||0));
+ const label=String(event.title||'').replace(/[\r\n\u2028\u2029]+/g,' ').trim();
+ if(!Number.isFinite(+at))return {status:'invalid',label};
+ const hhmm=pad(at.getHours())+':'+pad(at.getMinutes()),day=dateKey(at);
+ // Clock ignores calendar dates. Only send the next occurrence of this wall time.
+ const next=new Date(now);
+ next.setHours(at.getHours(),at.getMinutes(),0,0);
+ if(next<=now){
+  next.setDate(next.getDate()+1);
+  next.setHours(at.getHours(),at.getMinutes(),0,0)
+ }
+ const status=at<=now?'past':+next===+at?'ready':'later';
+ return {label,hhmm,day,status,at:+at}
+}
+function shortcutURL(plan){
+ if(!plan.label||plan.status!=='ready')return '';
+ return 'shortcuts://run-shortcut?name='+encodeURIComponent(shortcutName)+'&input=text&text='+encodeURIComponent(plan.hhmm+'\n'+plan.label)
+}
+function launchClock(url){
+ window.location.assign(url)
+}
+function clockSettings(){
+ if(!phoneClock)return '';
+ return card(title('clock-guide',icon('bell')+'iPhone \u95f9\u949f',clockAuto?'\u5df2\u5f00\u542f':'\u9996\u6b21\u8bbe\u7f6e')+
+ '<p class="meta copy">'+(clockAuto?'\u4fdd\u5b58\u5e26\u63d0\u9192\u7684\u65e5\u7a0b\u65f6\uff0c\u4f1a\u6253\u5f00\u300c\u5f8b\u5e8f\u95f9\u949f\u300d\u3002\u8bf7\u5728\u300c\u65f6\u949f\u300d\u4e2d\u6838\u5bf9\u3002':'\u7528\u82f9\u679c\u300c\u5feb\u6377\u6307\u4ee4\u300d\u5c06\u65e5\u7a0b\u65f6\u95f4\u548c\u540d\u79f0\u4f20\u7ed9\u300c\u65f6\u949f\u300d\u3002\u53ea\u9700\u8bbe\u7f6e\u4e00\u6b21\u3002')+'</p>')
+}
+function clockSetup(once){
+ if(native||$('#clock-guide'))return;
+ const dialog=document.createElement('dialog');
+ dialog.id='clock-guide';dialog.setAttribute('aria-labelledby','clock-guide-title');
+ dialog.innerHTML=`<div class="sheet">
+ <div class="title"><h2 id="clock-guide-title">${icon('bell',22)}iPhone \u95f9\u949f</h2><button type="button" id="guide-close" aria-label="\u5173\u95ed">${icon('close',22)}</button></div>
+ <div class="clock-sample"><span>${icon('bell',18)} \u95f9\u949f\u793a\u4f8b</span><b>13:30</b><strong>\u5f00\u5ead\uff1a\u5408\u540c\u7ea0\u7eb7</strong><small>14:00 \u5f00\u5ead \u00b7 \u63d0\u524d 30 \u5206\u949f</small></div>
+ <p class="copy">\u5728 iPhone\u300c\u5feb\u6377\u6307\u4ee4\u300d\u4e2d\u65b0\u5efa\u4e00\u6761\u6307\u4ee4\uff0c\u547d\u540d\u4e3a <b>\u5f8b\u5e8f\u95f9\u949f</b>\u3002\u6309\u987a\u5e8f\u6dfb\u52a0\u4ee5\u4e0b\u56db\u4e2a\u64cd\u4f5c\u3002</p>
+ <ol class="clock-steps">
+ <li><strong>\u62c6\u5206\u6587\u672c</strong><p>\u8f93\u5165\u9009\u300c\u5feb\u6377\u6307\u4ee4\u8f93\u5165\u300d\uff0c\u5206\u9694\u7b26\u9009\u300c\u65b0\u884c\u300d\u3002</p></li>
+ <li><strong>\u4ece\u5217\u8868\u4e2d\u83b7\u53d6\u9879\u76ee</strong><p>\u4ece\u7b2c 1 \u6b65\u7684\u7ed3\u679c\u4e2d\u83b7\u53d6\u300c\u7b2c\u4e00\u9879\u300d\uff0c\u5373\u54cd\u94c3\u65f6\u95f4\u3002</p></li>
+ <li><strong>\u4ece\u5217\u8868\u4e2d\u83b7\u53d6\u9879\u76ee</strong><p>\u5217\u8868\u4ecd\u9009\u7b2c 1 \u6b65\u7684\u7ed3\u679c\uff0c\u6539\u4e3a\u83b7\u53d6\u300c\u6700\u540e\u4e00\u9879\u300d\uff0c\u5373\u95f9\u949f\u540d\u79f0\u3002</p></li>
+ <li><strong>\u521b\u5efa\u95f9\u949f</strong><p>\u65f6\u95f4\u9009\u7b2c 2 \u6b65\u7684\u7ed3\u679c\uff0c\u6807\u7b7e\u9009\u7b2c 3 \u6b65\u7684\u7ed3\u679c\uff0c\u91cd\u590d\u9009\u300c\u6c38\u4e0d\u300d\u3002</p></li>
+ </ol><p class="meta">\u957f\u6309\u53c2\u6570\uff0c\u70b9\u300c\u9009\u62e9\u53d8\u91cf\u300d\u53ef\u9009\u53d6\u524d\u9762\u64cd\u4f5c\u7684\u7ed3\u679c\u3002\u4fdd\u5b58\u6307\u4ee4\u540e\u56de\u5230\u672c\u9875\u3002</p>
+ ${phoneClock?`<a class="btn soft under" id="clock-create" href="shortcuts://create-shortcut">${icon('add',18)}\u6253\u5f00\u5feb\u6377\u6307\u4ee4\u65b0\u5efa</a>
+ <button class="btn soft under" id="clock-test" type="button">\u6d4b\u8bd5\u95f9\u949f \u00b7 \u7ea6 3 \u5206\u949f\u540e</button>
+ <p class="meta" id="clock-test-result" role="status">\u6d4b\u8bd5\u4f1a\u5c1d\u8bd5\u521b\u5efa\u4e00\u4e2a\u300c\u5f8b\u5e8f\u6d4b\u8bd5\u300d\u95f9\u949f\u3002\u8bf7\u5728\u300c\u65f6\u949f\u300d\u6838\u5bf9\u540e\u5220\u9664\u3002</p>
+ ${once?'<button type="button" class="btn soft under" id="clock-once">\u5df2\u914d\u7f6e\uff0c\u53ea\u8bbe\u8fd9\u4e00\u6b21</button>':''}
+ <button type="button" class="btn primary under" id="clock-opt">${clockAuto?'\u5173\u95ed\u4fdd\u5b58\u65f6\u8054\u52a8':'\u5df2\u914d\u7f6e\uff0c\u5f00\u542f\u4fdd\u5b58\u65f6\u8054\u52a8'}</button>`:'<p class="meta">\u8bf7\u5728 iPhone \u7684 Safari \u4e2d\u6253\u5f00\u672c\u9875\u5b8c\u6210\u8bbe\u7f6e\u3002</p>'}
+ <p class="meta copy">\u5f00\u542f\u540e\uff0c\u4fdd\u5b58\u5e26\u63d0\u9192\u7684\u65e5\u7a0b\u4f1a\u628a\u54cd\u94c3\u65f6\u5206\u548c\u65e5\u7a0b\u6807\u9898\u4ea4\u7ed9\u8fd9\u6761\u6307\u4ee4\u3002\u6807\u9898\u53ef\u80fd\u663e\u793a\u5728\u9501\u5c4f\u4e0a\u3002\u4fee\u6539\u6216\u5220\u9664\u65e5\u7a0b\u540e\uff0c\u9700\u5728\u300c\u65f6\u949f\u300d\u91cc\u624b\u52a8\u5904\u7406\u539f\u95f9\u949f\u3002</p>
+ </div>`;
+ document.body.append(dialog);dialog.addEventListener('close',()=>dialog.remove(),{once:true});
+ $('#guide-close').onclick=()=>dialog.close();
+ if(phoneClock){
+  $('#clock-test').onclick=()=>{
+   const at=new Date(Date.now()+180000);
+   const plan=alarmPlan({date:dateKey(at),time:pad(at.getHours())+':'+pad(at.getMinutes()),title:'\u5f8b\u5e8f\u6d4b\u8bd5',remind:0});
+   const url=shortcutURL(plan);
+   $('#clock-test-result').textContent=url?'\u8bf7\u5728\u300c\u65f6\u949f\u300d\u6838\u5bf9 '+plan.hhmm+' \u7684\u300c\u5f8b\u5e8f\u6d4b\u8bd5\u300d\u95f9\u949f\uff0c\u6d4b\u8bd5\u540e\u53ef\u5220\u9664\u3002':'\u8bf7\u7a0d\u540e\u518d\u8bd5\u3002';
+   if(url)launchClock(url)
+  };
+  if(once)$('#clock-once').onclick=()=>{dialog.close();once()};
+  $('#clock-opt').onclick=()=>{
+   clockAuto=!clockAuto;
+   let stored=true;try{localStorage.setItem(key+'.clockAuto',clockAuto?'1':'0')}catch{stored=false}
+   dialog.close();
+   if(sheet.open)refreshClockPreview();else render();
+   if(once&&clockAuto){once();return}
+   if(!sheet.open)say((clockAuto?'\u5df2\u5f00\u542f\u4fdd\u5b58\u65f6\u8054\u52a8':'\u5df2\u5173\u95ed\u4fdd\u5b58\u65f6\u8054\u52a8')+(stored?'':'\uff0c\u4ec5\u672c\u6b21\u6709\u6548'))
+  }
+ }
+ dialog.showModal()
+}
+function clockPanel(){
+ if(!phoneClock)return '';
+ return `<div class="clock-panel">
+ <div class="row between"><strong>${icon('bell',18)} iPhone \u95f9\u949f</strong>${btn('clock-guide','\u9996\u6b21\u8bbe\u7f6e','link','','id="clock-config"')}</div>
+ <div id="clock-preview" class="wrap"></div><p id="clock-explain" class="meta"></p>
+ ${btn('save-clock','\u4fdd\u5b58\u5e76\u8bbe\u95f9\u949f','btn soft','','id="save-clock"')}
+ </div>`
+}
+function refreshClockPreview(){
+ const panel=$('#clock-preview');if(!panel||!phoneClock)return;
+ const form=panel.closest('form'),v=formValues(form),plan=alarmPlan({...v,title:eventName(v.type,v.body)});
+ const explicit=$('#save-clock'),save=form.querySelector('button[type=submit]');
+ const linked=clockAuto&&+v.remind>=0;
+ // Do not replace the target of a tap when an iPhone field blurs and fires change.
+ const updateText=(node,value)=>{if(node.textContent!==value)node.textContent=value};
+ updateText($('#clock-config'),clockAuto?'\u8054\u52a8\u8bbe\u7f6e':'\u9996\u6b21\u8bbe\u7f6e');
+ if(panel._time!==plan.hhmm||panel._label!==plan.label){
+  panel._time=plan.hhmm;panel._label=plan.label;
+  panel.innerHTML=(plan.hhmm?`<b>${plan.hhmm}</b>`:'')+`<span>${esc(plan.label||'\u81ea\u52a8\u4f7f\u7528\u65e5\u7a0b\u540d\u79f0')}</span>`
+ }
+ const prior=lookup('events',form.dataset.eventId)?.clockRequest;
+ const same=prior&&prior.at===plan.at&&prior.label===plan.label;
+ const ready=plan.status==='ready';
+ let hint=plan.status==='later'?'\u95f9\u949f\u53ea\u8ba4\u65f6\u5206\uff0c\u5f53\u524d\u8bbe\u7f6e\u4f1a\u63d0\u524d\u54cd\u3002\u8bf7\u5148\u7528\u65e5\u5386\u63d0\u9192\u3002':
+  plan.status==='past'?'\u54cd\u94c3\u65f6\u95f4\u5df2\u8fc7\uff0c\u8bf7\u8c03\u6574\u65e5\u671f\u6216\u65f6\u95f4\u3002':
+  !ready?'\u8bf7\u586b\u5199\u65e5\u671f\u548c\u65f6\u95f4\u3002':
+  same?'\u5df2\u8bf7\u6c42\u8bbe\u95f9\u949f\uff0c\u8bf7\u5728\u300c\u65f6\u949f\u300d\u4e2d\u6838\u5bf9\u3002':
+  prior?'\u8bf7\u5148\u5728\u300c\u65f6\u949f\u300d\u4e2d\u5220\u9664\u65e7\u95f9\u949f\uff0c\u518d\u8bbe\u7f6e\u65b0\u95f9\u949f\u3002':
+  !clockAuto?'\u9996\u6b21\u4f7f\u7528\u8bf7\u5148\u914d\u7f6e\u300c\u5f8b\u5e8f\u95f9\u949f\u300d\u3002':
+  +v.remind<0?'\u5355\u72ec\u8bbe\u95f9\u949f\u65f6\uff0c\u5c06\u5728\u65e5\u7a0b\u5f00\u59cb\u65f6\u54cd\u94c3\u3002':'\u4fdd\u5b58\u65f6\u6253\u5f00\u300c\u5f8b\u5e8f\u95f9\u949f\u300d\uff0c\u8bf7\u5230\u300c\u65f6\u949f\u300d\u6838\u5bf9\u3002';
+ updateText($('#clock-explain'),(plan.day?plan.day+' \u00b7 ':'')+hint);
+ const hide=!ready||(linked&&!same);
+ if(explicit.hidden!==hide)explicit.hidden=hide;
+ updateText(explicit,same?'\u91cd\u65b0\u53d1\u9001\u5230\u65f6\u949f':+v.remind<0?'\u6309\u5f00\u59cb\u65f6\u95f4\u8bbe\u95f9\u949f':'\u4fdd\u5b58\u5e76\u8bbe\u95f9\u949f');
+ const caption=linked&&ready&&!same?'\u4fdd\u5b58\u5e76\u8bbe\u95f9\u949f':'\u4fdd\u5b58';
+ updateText(save,caption)
+}
+function confirmClockRequest(item,plan,previous){
+ const dialog=document.createElement('dialog');
+ dialog.id='clock-replace';dialog.setAttribute('aria-labelledby','replace-title');
+ const old=new Date(previous.at);
+ dialog.innerHTML=`<div class="sheet">
+ <div class="title"><h2 id="replace-title">\u91cd\u65b0\u8bbe\u7f6e\u95f9\u949f</h2>${icon('bell',22)}</div>
+ <p class="meta copy">\u4e4b\u524d\u66fe\u8bf7\u6c42\u8bbe\u7f6e ${pad(old.getHours())}:${pad(old.getMinutes())} \u7684\u95f9\u949f\u3002\u8bf7\u5148\u5728\u300c\u65f6\u949f\u300d\u91cc\u6838\u5bf9\u5e76\u5220\u9664\u65e7\u95f9\u949f\uff0c\u907f\u514d\u91cd\u590d\u54cd\u94c3\u3002</p>
+ <div class="clock-sample"><span>\u65b0\u95f9\u949f</span><b>${plan.hhmm}</b><strong class="wrap">${esc(plan.label)}</strong><small>${plan.day}</small></div>
+ <div class="controls"><button type="button" id="clock-cancel" class="btn soft">\u8fd4\u56de</button><button type="button" id="clock-retry" class="btn primary">\u7ee7\u7eed\u8bbe\u7f6e</button></div></div>`;
+ document.body.append(dialog);dialog.addEventListener('close',()=>dialog.remove(),{once:true});
+ $('#clock-cancel').onclick=()=>dialog.close();
+ $('#clock-retry').onclick=()=>{dialog.close();sendToClock(item)};
+ dialog.showModal()
+}
+function sendToClock(item){
+ const plan=alarmPlan(item),url=shortcutURL(plan);
+ if(!url){fail('\u65f6\u95f4\u5df2\u53d8\u5316\uff0c\u8bf7\u91cd\u65b0\u6838\u5bf9\u54cd\u94c3\u65f6\u95f4');return}
+ item.clockRequest={at:plan.at,label:plan.label};
+ replace('events',item);finish('\u65e5\u7a0b\u5df2\u4fdd\u5b58\uff0c\u8bf7\u5728\u300c\u65f6\u949f\u300d\u6838\u5bf9\u95f9\u949f');
+ launchClock(url)
+}
 const leads=[-1,0,5,10,30,60,1440];
 const leadLabel=m=>m<0?'\u4e0d\u63d0\u9192':m===0?'\u65e5\u7a0b\u5f00\u59cb\u65f6':m===1440?'\u63d0\u524d 1 \u5929':m===60?'\u63d0\u524d 1 \u5c0f\u65f6':`\u63d0\u524d ${m} \u5206\u949f`;
 const bare=(s,t)=>t?s.replace(new RegExp('^(?:'+t+'[\uff1a:]\\s*)+'),''):s;
@@ -479,6 +640,7 @@ function setType(t){
  f.elements.location.closest('label').hidden=t==='\u5199\u6750\u6599';f.elements.location.disabled=t==='\u5199\u6750\u6599';
  $('#hearingFields').hidden=t!=='\u5f00\u5ead';$('#consultFields').hidden=t!=='\u54a8\u8be2';
  for(const el of f.querySelectorAll('[data-kind]')){el.classList.toggle('on',el.dataset.kind===t);el.setAttribute('aria-pressed',el.dataset.kind===t)}
+ refreshClockPreview()
 }
 function eventForm(id,hearing=false){
  const now=new Date(Date.now()+30*60000);
@@ -491,13 +653,15 @@ function eventForm(id,hearing=false){
  <div class="fieldline dateset">${field('\u65e5\u671f','date',e.date,'date','','required')}${field('\u65f6\u95f4','time',e.time,'time','','required')}</div>
  <label><span id="locationLabel">\u5730\u70b9</span><input name="location" value="${esc(locationOf(e))}"></label>
  <div id="hearingFields">${field('\u6cd5\u5ead\u540d\u79f0','room',e.room)}<div class="fieldline under">${field('\u6cd5\u5b98\u59d3\u540d','judge',e.judge)}${field('\u8054\u7cfb\u7535\u8bdd','judgePhone',e.judgePhone,'tel')}</div>${e.judgePhone?dial(e.judgePhone):''}</div>
- ${options('\u5173\u8054\u6848\u4ef6','caseId',[['','\u4e0d\u5173\u8054'],...related],e.caseId||'')}${options(native?'\u5e94\u7528\u63d0\u9192':'\u65e5\u5386\u63d0\u9192','remind',leads.map(n=>[n,leadLabel(n)]),e.remind??-1)}
- ${native&&alarmReady?`<input type="hidden" name="alarm" value="${!!e.alarm}">${btn('alarm',box(e.alarm)+'\u65e5\u7a0b\u5f00\u59cb\u65f6\u54cd\u94c3','hit under')}`:''}
- ${native?'':'<p class="meta">\u8981\u5728\u624b\u673a\u4e0a\u6536\u5230\u63d0\u9192\uff0c\u8bf7\u5728\u65e5\u5386\u9884\u89c8\u4e2d\u786e\u8ba4\u6dfb\u52a0\u3002</p><button class="btn soft under" id="save-calendar" type="button" data-act="save-calendar">'+icon('calendar',18)+'\u4fdd\u5b58\u5e76\u6dfb\u52a0\u5230\u65e5\u5386</button>'}
- ${id?btn('delete:events:'+id,'\u5220\u9664\u65e5\u7a0b','btn danger under'):''}`,'\u4fdd\u5b58',async(v,toCalendar)=>{
- const title=bare(v.body,v.type).trim();
- if(!title)return fail('\u8bf7\u586b\u5199\u65e5\u7a0b\u540d\u79f0');
- const item={...e,...v,title:(v.type?v.type+'\uff1a':'')+title,remind:+v.remind,alarm:v.alarm==='true',entrusted:v.type==='\u54a8\u8be2'?v.entrusted:''};
+ ${options('\u5173\u8054\u6848\u4ef6','caseId',[['','\u4e0d\u5173\u8054'],...related],e.caseId||'')}${options(native?'\u63d0\u9192\u65f6\u95f4':phoneClock?'\u63d0\u9192\u65f6\u95f4':'\u65e5\u5386\u63d0\u9192','remind',leads.map(n=>[n,leadLabel(n)]),e.remind??-1)}
+ ${native&&alarmReady?`<input type="hidden" name="alarm" value="${!!e.alarm}">${btn('alarm',box(e.alarm)+'\u6309\u63d0\u9192\u65f6\u95f4\u54cd\u94c3','hit under')}`:''}
+ ${clockPanel()}
+ ${native?'':'<p class="meta">\u4f7f\u7528\u65e5\u5386\u63d0\u9192\u65f6\uff0c\u8bf7\u5728\u9884\u89c8\u4e2d\u786e\u8ba4\u6dfb\u52a0\u3002</p><button class="btn soft under" id="save-calendar" type="button" data-act="save-calendar">'+icon('calendar',18)+'\u4fdd\u5b58\u5e76\u6dfb\u52a0\u5230\u65e5\u5386</button>'}
+ ${id?btn('delete:events:'+id,'\u5220\u9664\u65e5\u7a0b','btn danger under'):''}`,'\u4fdd\u5b58',async(v,mode)=>{
+ const name=eventName(v.type,v.body);
+ if(!name)return fail('\u8bf7\u586b\u5199\u65e5\u7a0b\u540d\u79f0');
+ const item={...e,...v,title:name,remind:+v.remind,alarm:v.alarm==='true',entrusted:v.type==='\u54a8\u8be2'?v.entrusted:''};
+ if((mode==='clock'||item.alarm)&&item.remind<0)item.remind=0;
  delete item.body;
  if(item.type==='\u5199\u6750\u6599')delete item.location;
  if(item.type!=='\u5f00\u5ead')item.judge=item.judgePhone=item.room='';
@@ -506,14 +670,31 @@ function eventForm(id,hearing=false){
  if((item.remind>=0&&dt(item)-item.remind*60000<=Date.now())||(item.alarm&&dt(item)<=new Date()))return fail('\u63d0\u9192\u65f6\u95f4\u5df2\u8fc7\uff0c\u8bf7\u8c03\u6574\u65f6\u95f4\u6216\u5173\u95ed\u63d0\u9192');
  if(item.source)item.localEdit=true;
  if(['calendar','day'].includes(screen))selected=item.date;
- replace('events',item);finish('\u65e5\u7a0b\u5df2\u4fdd\u5b58');
- if(native)await remind(item);else if(toCalendar||item.remind>=0)exportEvents([item])
- });setType(t)
+ const request=phoneClock&&(mode==='clock'||(!mode&&clockAuto&&item.remind>=0));
+ const plan=alarmPlan(item),previous=e.clockRequest;
+ if(request&&plan.status==='ready'){
+  if(previous&&previous.at>Date.now()){
+   const same=previous.at===plan.at&&previous.label===plan.label;
+   if(mode==='clock'||!same){
+    confirmClockRequest(item,plan,previous);return
+   }else{
+    replace('events',item);finish('\u65e5\u7a0b\u5df2\u4fdd\u5b58\uff0c\u672a\u91cd\u590d\u53d1\u9001\u95f9\u949f');return
+   }
+  }
+  if(!clockAuto){clockSetup(()=>sendToClock(item));return}
+  sendToClock(item);return
+ }
+ replace('events',item);finish(previous?.at>Date.now()?'\u65e5\u7a0b\u5df2\u4fdd\u5b58\uff0c\u8bf7\u5728\u300c\u65f6\u949f\u300d\u91cc\u6838\u5bf9\u539f\u95f9\u949f':'\u65e5\u7a0b\u5df2\u4fdd\u5b58');
+ if(native)await remind(item);
+ else if(mode==='calendar'||item.remind>=0)exportEvents([item],request?'\u666e\u901a\u95f9\u949f\u4f1a\u5728\u9519\u8bef\u7684\u65e5\u671f\u54cd\u8d77\uff0c\u672a\u53d1\u9001\u5230\u65f6\u949f\u3002\u53ef\u6539\u7528\u65e5\u5386\u63d0\u9192\u3002':'')
+ });
+ $('#form').dataset.eventId=id||'';setType(t)
+
 }
 async function remind(e){
  if(!native)return;
  const res=await call('remind',{id:e.id,title:e.title,when:+dt(e),lead:e.remind??-1,alarm:!!e.alarm});
- if(res.warning){if(!res.notification)e.remind=-1;if(!res.alarm)e.alarm=false;persist();render();warn('\u65e5\u7a0b\u5df2\u4fdd\u5b58',res.warning,'\u77e5\u9053\u4e86',()=>sheet.close())}
+ if(res.warning){if(!res.notification&&!res.alarm)e.remind=-1;if(!res.alarm)e.alarm=false;persist();render();warn('\u65e5\u7a0b\u5df2\u4fdd\u5b58',res.warning,'\u77e5\u9053\u4e86',()=>sheet.close())}
 }
 const escapeCard=s=>String(s??'').replace(/\\/g,'\\\\').replace(/\r\n?|\n/g,'\\n').replace(/[,;]/g,'\\$&');
 const utc=d=>new Date(d).toISOString().replace(/[-:]/g,'').split('.')[0]+'Z';
@@ -555,14 +736,14 @@ function previewCalendar(link,ics,blobUrl){
  const timer=setTimeout(release,45000);
  return ()=>{clearTimeout(timer);release()}
 }
-function exportEvents(items){
+function exportEvents(items,notice=''){
  if(!items.length){say('\u8fd9\u4e00\u5929\u6682\u65e0\u65e5\u7a0b\uff0c\u8bf7\u5148\u6dfb\u52a0\u65e5\u7a0b\u6216\u9009\u62e9\u5176\u4ed6\u65e5\u671f');return}
  const iOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;
  const many=items.length>1,day=items[0].date;
  const choices=items.map((e,i)=>`<label class="ics-item">
  <input type="checkbox" value="${i}" checked ${many?'':'hidden disabled'}><span class="time">${esc(e.time)}</span>
  <span class="grow wrap">${esc(e.title)}${e.remind>=0?`<small>${leadLabel(e.remind)}</small>`:''}</span></label>`).join('');
- modal('\u6dfb\u52a0\u5230'+(iOS?' iPhone ':'\u7cfb\u7edf')+'\u65e5\u5386',`<div id="calendar-transfer">
+ modal('\u6dfb\u52a0\u5230'+(iOS?' iPhone ':'\u7cfb\u7edf')+'\u65e5\u5386',`<div id="calendar-transfer">${notice?`<p class="clock-notice">${esc(notice)}</p>`:''}
  <div class="row between"><strong>${day}\u3000\u661f\u671f${'\u65e5\u4e00\u4e8c\u4e09\u56db\u4e94\u516d'[date(day).getDay()]}</strong>${many?btn('select-export','\u53d6\u6d88\u5168\u9009','link'):''}</div>
  <div class="ics-list">${choices}</div>
  <p class="copy">${iOS?'\u8bf7\u5728 Safari \u4e2d\u6253\u5f00\u9884\u89c8\uff0c\u8f7b\u70b9\u300c\u6dfb\u52a0\u300d\u6216\u300c\u5168\u90e8\u6dfb\u52a0\u300d\uff0c\u518d\u6838\u5bf9\u63d0\u9192\u65f6\u95f4\u3002':'\u6253\u5f00\u6587\u4ef6\u540e\uff0c\u8bf7\u5728\u65e5\u5386\u4e2d\u786e\u8ba4\u6dfb\u52a0\u5e76\u6838\u5bf9\u63d0\u9192\u65f6\u95f4\u3002'}</p>
@@ -654,7 +835,7 @@ function clear(){
 }
 function backupData(){
  const copy=JSON.parse(JSON.stringify(db));copy.deleted=[];copy.hidden=[];delete copy.lastCalendar;
- for(const e of copy.events){for(const k of ['remote','sig','calendar','source','localEdit'])delete e[k]}
+ for(const e of copy.events){for(const k of ['remote','sig','calendar','source','localEdit','clockRequest'])delete e[k]}
  return JSON.stringify(copy)
 }
 function importData(str){
@@ -670,7 +851,7 @@ function importData(str){
  if(k==='cases'&&checkDates(e))throw Error();
  if(k==='events'){
  if(!/^\d{2}:\d{2}$/.test(e.time)||!isFinite(dt(e)))throw Error();
- e.alarm=false;e.remind=-1;for(const p of ['source','calendar','sig','remote','localEdit'])delete e[p]
+ e.alarm=false;e.remind=-1;for(const p of ['source','calendar','sig','remote','localEdit','clockRequest'])delete e[p]
  }
  }
  }
@@ -736,10 +917,11 @@ async function act(raw){
  const el=$('#form').elements.entrusted;el.value=el.value===b?'':b;
  for(const v of ['yes','no'])$(`[data-act="entrust:${v}"]`).innerHTML=box(el.value===v,v==='no')+(v==='yes'?'\u662f':'\u5426');break
  }
- case 'closed':case 'alarm':{const el=$('#form').elements[a];el.value=String(el.value!=='true');$(`[data-act="${a}"]`).innerHTML=box(el.value==='true')+(a==='closed'?'\u5df2\u7ed3\u6848':'\u65e5\u7a0b\u5f00\u59cb\u65f6\u54cd\u94c3');break}
- case 'save-calendar':{
+ case 'closed':case 'alarm':{const el=$('#form').elements[a];el.value=String(el.value!=='true');$(`[data-act="${a}"]`).innerHTML=box(el.value==='true')+(a==='closed'?'\u5df2\u7ed3\u6848':'\u6309\u63d0\u9192\u65f6\u95f4\u54cd\u94c3');break}
+ case 'clock-guide':clockSetup();break;
+ case 'save-clock':case 'save-calendar':{
   const form=$('#form');
-  if(form.reportValidity())await editor(formValues(form),true);
+  if(form.reportValidity())await editor(formValues(form),a==='save-clock'?'clock':'calendar');
   break
  }
  case 'sync':await sync();break;
@@ -773,6 +955,8 @@ document.addEventListener('submit',ev=>{
  const values=formValues(ev.target);
  run(()=>editor(values))
 });
+document.addEventListener('change',refreshClockPreview);
+document.addEventListener('input',refreshClockPreview);
 document.addEventListener('change',e=>{if(sheet.open&&$('#form .error'))$('#form .error').textContent=''});
 document.addEventListener('input',e=>{if(sheet.open&&$('#form .error'))$('#form .error').textContent='';if(e.target.id==='search'){search=e.target.value;$('#results').innerHTML=results()}});
 sheet.addEventListener('cancel',e=>{if(busy)e.preventDefault()});
@@ -785,7 +969,11 @@ async function boot(){
  let raw;
  if(native){const init=await call('read');alarmReady=init.alarm;raw=init.data}
  if(!raw)try{raw=localStorage.getItem(key)}catch{}
+ if(phoneClock)try{clockAuto=localStorage.getItem(key+'.clockAuto')==='1'}catch{}
  db=raw?JSON.parse(raw):initial();render();if(!raw)persist();
+ if(!native&&location.hash==='#clock-setup'){
+  clockSetup();try{history.replaceState(null,'',location.pathname+location.search)}catch{}
+ }
  setInterval(fresh,15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)fresh()});
  
 }
