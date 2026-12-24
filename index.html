@@ -124,6 +124,19 @@ dialog::backdrop{background:rgba(19,25,39,.41)}
 .when-icon input::-webkit-calendar-picker-indicator{position:absolute;inset:0;margin:0;width:100%;height:100%;padding:0;cursor:pointer}
 @media(max-width:379px){.when{gap:12px}.when-col+.when-col::before{left:-6px}.when-icon{width:36px}.when-part input.when-value{padding-left:7px}.person{gap:7px;grid-template-columns:18px 5.5em minmax(0,1fr)}.person b{padding-left:0}}
 @media(max-width:349px){.when{grid-template-columns:minmax(0,1fr)}.when-col+.when-col::before{display:none}.person{grid-template-columns:16px 5.3em minmax(0,1fr);font-size:.86rem}.person b{font-size:.92rem}.client-phone{gap:3px}.dial{width:35px;height:38px}}
+#calendar-transfer .row strong{font-size:.97rem}
+.ics-list{margin:10px 0 14px;max-height:min(34dvh,290px);overflow-y:auto;background:var(--card);border-radius:14px;border:1px solid var(--line);padding:0 12px}
+.ics-list .ics-item{display:flex;align-items:center;min-height:52px;gap:10px;margin:0;padding:9px 0;font-weight:600}
+.ics-item+.ics-item{border-top:1px solid var(--line)}
+.ics-item input{appearance:auto;-webkit-appearance:checkbox;height:21px;min-height:0;width:21px;flex:none;margin:0;padding:0;border-radius:4px;accent-color:var(--ink)}
+.ics-item .time{background:var(--ice);border-radius:9px;padding:4px 8px;font-size:.9rem;font-variant-numeric:tabular-nums}
+.ics-item small{display:block;font-size:.8rem;margin-top:2px}
+#ics-help{margin-top:10px}
+#ics-preview[aria-disabled=true]{opacity:.48;pointer-events:none}
+#calendar-transfer details{border-top:1px solid var(--line);margin-top:13px}
+#calendar-transfer summary{cursor:pointer;color:var(--blue);font-size:.94rem;font-weight:600;padding:12px 0 6px}
+#calendar-transfer .controls>*{flex:1}
+#save-calendar{color:var(--blue);gap:8px}
 #nosave{background:#fff3cd;padding:14px 20px;text-align:center}#nosave button{color:var(--blue);text-decoration:underline}
 .brand,.wide-only{display:none}
 @media(min-width:900px){
@@ -248,7 +261,7 @@ function calendar(){
   return btn('date:'+d,`${+d.slice(-2)}<span class="marks">${f?icon('flag',12,'currentColor','flag'):days.has(d)?'<i class="dot"></i>':''}${s?star(12):''}</span>`,d===selected?'selected':d===today()?'today':d.slice(0,7)===selected.slice(0,7)?'':'other',d+(f?' \u5f00\u5ead':'')+(s?' \u5df2\u6536\u85cf':''),`aria-pressed="${d===selected}"`)
  }).join('');
  return `<div class="month"><div class="head">${btn('week',`${first.slice(0,4)}\u5e74${+first.slice(5,7)}\u6708`+icon(week?'down':'up',17),'month-label')}<div class="row right">${circle('step:-1','prev','\u4e0a\u4e00'+(week?'\u5468':'\u6708'),'soft')}${circle('step:1','next','\u4e0b\u4e00'+(week?'\u5468':'\u6708'),'soft')}${btn('star',fav?star(22):icon('star',22),'circle '+(fav?'yellow':'soft'),fav?'\u53d6\u6d88\u6536\u85cf\u8be5\u65e5':'\u6536\u85cf\u8be5\u65e5')}</div></div>`+
- card(`<div class="calgrid">${Array.from('\u4e00\u4e8c\u4e09\u56db\u4e94\u516d\u65e5').map(d=>`<small>${d}</small>`).join('')}${cells}</div><div class="row calfoot between">${link('sync',icon('calendar',18)+(native?'\u540c\u6b65\u624b\u673a\u65e5\u5386':'\u5bfc\u51fa\u5230\u65e5\u5386'))}${link('date:'+today(),'\u56de\u5230\u4eca\u5929')}</div>`,'cal')+
+ card(`<div class="calgrid">${Array.from('\u4e00\u4e8c\u4e09\u56db\u4e94\u516d\u65e5').map(d=>`<small>${d}</small>`).join('')}${cells}</div><div class="row calfoot between">${link('sync',icon('calendar',18)+(native?'\u540c\u6b65\u624b\u673a\u65e5\u5386':'\u6dfb\u52a0\u5230\u65e5\u5386'))}${link('date:'+today(),'\u56de\u5230\u4eca\u5929')}</div>`,'cal')+
  (fav?card(`<div class="title"><h2>${star()}\u4eca\u65e5\u5fc5\u505a\u4e8b\u9879</h2>${link('task:must:',icon('add',16)+'\u6dfb\u52a0')}</div>`+taskRows('must',db.must.filter(t=>t.date===selected))):'')+'</div><div class="calendar-day">'+agenda()+'</div>'
 }
 
@@ -380,10 +393,10 @@ async function shareURL(system){
 
 function me(){
  let p=db.profile;
- return head('\u6211\u7684',btn('share-desk',icon('share',18)+'\u5206\u4eab\u5f8b\u5e8f','share-entry link'),false)+`<div class="row profile">${btn('photo',avatar(74),'','\u66f4\u6362\u5934\u50cf')}<div class="grow"><h2>${esc(p.name||'\u8bf7\u586b\u5199\u59d3\u540d')}</h2><p class="meta">${esc(p.firm)}</p>${link('photo','\u66f4\u6362\u5934\u50cf')}</div></div>`+card(title('profile','\u4e2a\u4eba\u8d44\u6599','\u7f16\u8f91')+[['\u59d3\u540d','name'],['\u6240\u5c5e\u5f8b\u6240','firm'],['\u6267\u4e1a\u9886\u57df','specialty'],['\u6267\u4e1a\u8bc1\u53f7','license']].map(([l,k])=>`<p class="copy">${l}\u3000\u00b7\u3000${esc(p[k]||'\u672a\u586b\u5199')}</p>`).join(''))+card(title('go:settings','\u8bbe\u7f6e','\u8fdb\u5165')+'<p class="meta">\u63d0\u9192\u3001\u901a\u8baf\u5f55\u3001\u672c\u673a\u5907\u4efd\u548c\u793a\u4f8b\u6570\u636e</p>')+`<p class="meta center">\u5f8b\u5e8f\u3000\u00b7\u30001.3\u3000${'\u7f51\u9875\u7248'}</p>`
+ return head('\u6211\u7684',btn('share-desk',icon('share',18)+'\u5206\u4eab\u5f8b\u5e8f','share-entry link'),false)+`<div class="row profile">${btn('photo',avatar(74),'','\u66f4\u6362\u5934\u50cf')}<div class="grow"><h2>${esc(p.name||'\u8bf7\u586b\u5199\u59d3\u540d')}</h2><p class="meta">${esc(p.firm)}</p>${link('photo','\u66f4\u6362\u5934\u50cf')}</div></div>`+card(title('profile','\u4e2a\u4eba\u8d44\u6599','\u7f16\u8f91')+[['\u59d3\u540d','name'],['\u6240\u5c5e\u5f8b\u6240','firm'],['\u6267\u4e1a\u9886\u57df','specialty'],['\u6267\u4e1a\u8bc1\u53f7','license']].map(([l,k])=>`<p class="copy">${l}\u3000\u00b7\u3000${esc(p[k]||'\u672a\u586b\u5199')}</p>`).join(''))+card(title('go:settings','\u8bbe\u7f6e','\u8fdb\u5165')+'<p class="meta">\u63d0\u9192\u3001\u901a\u8baf\u5f55\u3001\u672c\u673a\u5907\u4efd\u548c\u793a\u4f8b\u6570\u636e</p>')+`<p class="meta center">\u5f8b\u5e8f\u3000\u00b7\u30001.3.1\u3000${'\u7f51\u9875\u7248'}</p>`
 }
 function settings(){
- return head('\u8bbe\u7f6e')+card(`<h2>\u63d0\u9192\u4e0e\u901a\u8baf\u5f55</h2>${native?btn('permission','\u5141\u8bb8\u5e94\u7528\u901a\u77e5','btn soft under')+btn('auto',box(db.autoContact)+'\u81ea\u52a8\u6dfb\u52a0\u59d4\u6258\u4eba\u5230\u901a\u8baf\u5f55','wide hit under')+'<p class="meta">\u6388\u6743\u540e\u4fdd\u5b58\u6848\u4ef6\u65f6\uff0c\u59d3\u540d\u548c\u7535\u8bdd\u90fd\u5df2\u586b\u5199\u624d\u4f1a\u6dfb\u52a0\u3002\u5df2\u6709\u53f7\u7801\u4f1a\u8df3\u8fc7\u3002\u5220\u9664\u6848\u4ef6\u4f1a\u4fdd\u7559\u8054\u7cfb\u4eba\u3002</p>':'<p class="meta copy">\u5728\u65e5\u7a0b\u4e2d\u9009\u62e9\u63d0\u9192\u65f6\u95f4\uff0c\u518d\u628a\u65e5\u7a0b\u6587\u4ef6\u5bfc\u5165 \u7cfb\u7edf\u65e5\u5386\u3002\u7f51\u9875\u5173\u95ed\u65f6\u7531\u65e5\u5386\u63d0\u9192\u3002\u59d4\u6258\u4eba\u540d\u7247\u53ef\u4ece\u6848\u4ef6\u8be6\u60c5\u5bfc\u51fa\u3002</p>'}`)+card(`<h2>\u672c\u673a\u8d44\u6599</h2><p class="meta copy">\u5f53\u524d\u6709 ${db.cases.length} \u4e2a\u6848\u4ef6\u548c ${db.events.length} \u6761\u65e5\u7a0b\u3002\u8d44\u6599\u53ea\u5b58\u5728\u5f53\u524d\u8bbe\u5907\u7684${native?'\u5e94\u7528\u5185':'\u6d4f\u89c8\u5668\u4e2d'}\uff0c\u8bf7\u5b9a\u671f\u5907\u4efd\u3002\u5907\u4efd\u5305\u542b\u4e2a\u4eba\u8d44\u6599\uff0c\u8bf7\u59a5\u5584\u4fdd\u7ba1\u3002</p>${btn('backup','\u5bfc\u51fa\u672c\u673a\u5907\u4efd','btn primary under')}${btn('restore','\u5bfc\u5165\u5907\u4efd','btn soft under')}`)+(db.sample?btn('clear','\u6e05\u9664\u793a\u4f8b\u6570\u636e','btn danger'):'')+(!native?`<p class="meta under copy">iPhone \u7528\u6237\u53ef\u5728 Safari \u4e2d\u9009\u62e9\u300c\u5206\u4eab\u300d\u2192\u300c\u6dfb\u52a0\u5230\u4e3b\u5c4f\u5e55\u300d\u3002\u5207\u6362\u8bbe\u5907\u3001\u6d4f\u89c8\u5668\u6216\u5165\u53e3\u524d\uff0c\u8bf7\u5148\u5bfc\u51fa\u5907\u4efd\u3002\u5404\u5165\u53e3\u7684\u8d44\u6599\u72ec\u7acb\u4fdd\u5b58\u3002</p>`:'')
+ return head('\u8bbe\u7f6e')+card(`<h2>\u63d0\u9192\u4e0e\u901a\u8baf\u5f55</h2>${native?btn('permission','\u5141\u8bb8\u5e94\u7528\u901a\u77e5','btn soft under')+btn('auto',box(db.autoContact)+'\u81ea\u52a8\u6dfb\u52a0\u59d4\u6258\u4eba\u5230\u901a\u8baf\u5f55','wide hit under')+'<p class="meta">\u6388\u6743\u540e\u4fdd\u5b58\u6848\u4ef6\u65f6\uff0c\u59d3\u540d\u548c\u7535\u8bdd\u90fd\u5df2\u586b\u5199\u624d\u4f1a\u6dfb\u52a0\u3002\u5df2\u6709\u53f7\u7801\u4f1a\u8df3\u8fc7\u3002\u5220\u9664\u6848\u4ef6\u4f1a\u4fdd\u7559\u8054\u7cfb\u4eba\u3002</p>':'<p class="meta copy">\u5728\u300c\u65e5\u5386\u300d\u9009\u62e9\u65e5\u671f\uff0c\u8f7b\u70b9\u300c\u6dfb\u52a0\u5230\u65e5\u5386\u300d\uff0c\u518d\u6253\u5f00\u9884\u89c8\u5e76\u786e\u8ba4\u6dfb\u52a0\u3002\u9700\u8981\u63d0\u9192\u65f6\uff0c\u8bf7\u5728\u624b\u673a\u65e5\u5386\u4e2d\u68c0\u67e5\u65f6\u95f4\u3002\u59d4\u6258\u4eba\u540d\u7247\u53ef\u4ece\u6848\u4ef6\u8be6\u60c5\u5bfc\u51fa\u3002</p>'}`)+card(`<h2>\u672c\u673a\u8d44\u6599</h2><p class="meta copy">\u5f53\u524d\u6709 ${db.cases.length} \u4e2a\u6848\u4ef6\u548c ${db.events.length} \u6761\u65e5\u7a0b\u3002\u8d44\u6599\u53ea\u5b58\u5728\u5f53\u524d\u8bbe\u5907\u7684${native?'\u5e94\u7528\u5185':'\u6d4f\u89c8\u5668\u4e2d'}\uff0c\u8bf7\u5b9a\u671f\u5907\u4efd\u3002\u5907\u4efd\u5305\u542b\u4e2a\u4eba\u8d44\u6599\uff0c\u8bf7\u59a5\u5584\u4fdd\u7ba1\u3002</p>${btn('backup','\u5bfc\u51fa\u672c\u673a\u5907\u4efd','btn primary under')}${btn('restore','\u5bfc\u5165\u5907\u4efd','btn soft under')}`)+(db.sample?btn('clear','\u6e05\u9664\u793a\u4f8b\u6570\u636e','btn danger'):'')+(!native?`<p class="meta under copy">iPhone \u7528\u6237\u53ef\u5728 Safari \u4e2d\u9009\u62e9\u300c\u5206\u4eab\u300d\u2192\u300c\u6dfb\u52a0\u5230\u4e3b\u5c4f\u5e55\u300d\u3002\u5207\u6362\u8bbe\u5907\u3001\u6d4f\u89c8\u5668\u6216\u5165\u53e3\u524d\uff0c\u8bf7\u5148\u5bfc\u51fa\u5907\u4efd\u3002\u5404\u5165\u53e3\u7684\u8d44\u6599\u72ec\u7acb\u4fdd\u5b58\u3002</p>`:'')
 }
 function layout(){return head('\u8c03\u6574\u5de5\u4f5c\u53f0')+db.order.map((k,i)=>card(`<div class="row"><h3 class="grow">${names[k]}</h3>${[-1,1].map(v=>btn(`move:${i}:${v}`,icon(v<0?'up':'down'),'circle soft',v<0?'\u4e0a\u79fb':'\u4e0b\u79fb',i+v<0||i+v>2?'disabled':'')).join('')}</div>`)).join('')+btn('back','\u5b8c\u6210','btn primary')}
 const pages={home,calendar,cases,me,matter,hearings,settings,layout,day:()=>head('\u65e5\u7a0b\u5b89\u6392')+agenda(),tasks:()=>head('\u4eca\u65e5\u4efb\u52a1',edit())+taskCard()+(bulk?bulkFoot():plus('task:tasks:','\u6dfb\u52a0\u4efb\u52a1'))};
@@ -480,8 +493,8 @@ function eventForm(id,hearing=false){
  <div id="hearingFields">${field('\u6cd5\u5ead\u540d\u79f0','room',e.room)}<div class="fieldline under">${field('\u6cd5\u5b98\u59d3\u540d','judge',e.judge)}${field('\u8054\u7cfb\u7535\u8bdd','judgePhone',e.judgePhone,'tel')}</div>${e.judgePhone?dial(e.judgePhone):''}</div>
  ${options('\u5173\u8054\u6848\u4ef6','caseId',[['','\u4e0d\u5173\u8054'],...related],e.caseId||'')}${options(native?'\u5e94\u7528\u63d0\u9192':'\u65e5\u5386\u63d0\u9192','remind',leads.map(n=>[n,leadLabel(n)]),e.remind??-1)}
  ${native&&alarmReady?`<input type="hidden" name="alarm" value="${!!e.alarm}">${btn('alarm',box(e.alarm)+'\u65e5\u7a0b\u5f00\u59cb\u65f6\u54cd\u94c3','hit under')}`:''}
- ${native?'':'<p class="meta">\u9009\u62e9\u63d0\u9192\u540e\uff0c\u4fdd\u5b58\u5e76\u5c06\u65e5\u7a0b\u5bfc\u5165\u7cfb\u7edf\u65e5\u5386\uff0c\u624d\u80fd\u6536\u5230\u63d0\u9192\u3002</p>'}
- ${id?btn('delete:events:'+id,'\u5220\u9664\u65e5\u7a0b','btn danger under'):''}`,'\u4fdd\u5b58',async v=>{
+ ${native?'':'<p class="meta">\u8981\u5728\u624b\u673a\u4e0a\u6536\u5230\u63d0\u9192\uff0c\u8bf7\u5728\u65e5\u5386\u9884\u89c8\u4e2d\u786e\u8ba4\u6dfb\u52a0\u3002</p><button class="btn soft under" id="save-calendar" type="button" data-act="save-calendar">'+icon('calendar',18)+'\u4fdd\u5b58\u5e76\u6dfb\u52a0\u5230\u65e5\u5386</button>'}
+ ${id?btn('delete:events:'+id,'\u5220\u9664\u65e5\u7a0b','btn danger under'):''}`,'\u4fdd\u5b58',async(v,toCalendar)=>{
  const title=bare(v.body,v.type).trim();
  if(!title)return fail('\u8bf7\u586b\u5199\u65e5\u7a0b\u540d\u79f0');
  const item={...e,...v,title:(v.type?v.type+'\uff1a':'')+title,remind:+v.remind,alarm:v.alarm==='true',entrusted:v.type==='\u54a8\u8be2'?v.entrusted:''};
@@ -494,7 +507,7 @@ function eventForm(id,hearing=false){
  if(item.source)item.localEdit=true;
  if(['calendar','day'].includes(screen))selected=item.date;
  replace('events',item);finish('\u65e5\u7a0b\u5df2\u4fdd\u5b58');
- if(native)await remind(item);else if(item.remind>=0)exportEvents([item])
+ if(native)await remind(item);else if(toCalendar||item.remind>=0)exportEvents([item])
  });setType(t)
 }
 async function remind(e){
@@ -502,10 +515,10 @@ async function remind(e){
  const res=await call('remind',{id:e.id,title:e.title,when:+dt(e),lead:e.remind??-1,alarm:!!e.alarm});
  if(res.warning){if(!res.notification)e.remind=-1;if(!res.alarm)e.alarm=false;persist();render();warn('\u65e5\u7a0b\u5df2\u4fdd\u5b58',res.warning,'\u77e5\u9053\u4e86',()=>sheet.close())}
 }
-const escapeCard=s=>String(s??'').replace(/\\/g,'\\\\').replace(/\r?\n/g,'\\n').replace(/[,;]/g,'\\$&');
+const escapeCard=s=>String(s??'').replace(/\\/g,'\\\\').replace(/\r\n?|\n/g,'\\n').replace(/[,;]/g,'\\$&');
 const utc=d=>new Date(d).toISOString().replace(/[-:]/g,'').split('.')[0]+'Z';
 function calendarText(items){
- const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//LvXu//iPhone 1.3//ZH','CALSCALE:GREGORIAN'];
+ const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//LvXu//iPhone 1.3.1//ZH','CALSCALE:GREGORIAN'];
  items.forEach(e=>{
  lines.push('BEGIN:VEVENT','UID:'+e.id+'@lvxu.local','DTSTAMP:'+utc(Date.now()),'DTSTART:'+utc(dt(e)),'DTEND:'+utc(+dt(e)+3600000),'SUMMARY:'+escapeCard(e.title));
  if(locationOf(e))lines.push('LOCATION:'+escapeCard(locationOf(e)));
@@ -522,9 +535,91 @@ async function download(name,type,text){
  }
  const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
 }
+// A normal link lets Safari preview the calendar, without invoking the share sheet.
+// Keep a local file fallback for a first visit, a stale worker, or an offline document.
+function calendarWorker(){try{return location.protocol==='file:'?null:navigator.serviceWorker}catch{return null}}
+function previewCalendar(link,ics,blobUrl){
+ const ticket=uid(),worker=calendarWorker()?.controller,channel=new MessageChannel();
+ const url=new URL('./lvxu-'+ticket+'.ics',location.href);
+ link.href=blobUrl;
+ let disposed=false;
+ channel.port1.onmessage=event=>{
+  if(!disposed&&event.data==='ready'&&calendarWorker()?.controller===worker)link.href=url.href
+ };
+ const release=()=>{
+  if(disposed)return;
+  disposed=true;channel.port1.close();link.href=blobUrl;
+  try{worker?.postMessage({action:'release-calendar',ticket})}catch{}
+ };
+ if(worker)try{worker.postMessage({action:'prepare-calendar',ticket,ics},[channel.port2])}catch{}
+ const timer=setTimeout(release,45000);
+ return ()=>{clearTimeout(timer);release()}
+}
 function exportEvents(items){
- if(!items.length){say('\u5f53\u5929\u6ca1\u6709\u53ef\u5bfc\u51fa\u7684\u65e5\u7a0b');return}
- warn('\u5bfc\u51fa\u5230\u65e5\u5386',`\u5c06\u5bfc\u51fa ${items.length} \u6761\u65e5\u7a0b\uff0c\u5305\u542b\u540d\u79f0\u3001\u5730\u70b9\u3001\u65f6\u95f4\u548c\u63d0\u9192\u3002\u8bf7\u5728 \u7cfb\u7edf\u65e5\u5386\u4e2d\u786e\u8ba4\u6dfb\u52a0\u5e76\u68c0\u67e5\u63d0\u9192\u65f6\u95f4\u3002\n\u4e4b\u540e\u4fee\u6539\u6216\u5220\u9664\u65e5\u7a0b\uff0c\u9700\u624b\u52a8\u66f4\u65b0\u624b\u673a\u65e5\u5386\u3002`,'\u5bfc\u51fa',async()=>{sheet.close();await download('\u5f8b\u5e8f-'+items[0].date+'.ics','text/calendar',calendarText(items))})
+ if(!items.length){say('\u8fd9\u4e00\u5929\u6682\u65e0\u65e5\u7a0b\uff0c\u8bf7\u5148\u6dfb\u52a0\u65e5\u7a0b\u6216\u9009\u62e9\u5176\u4ed6\u65e5\u671f');return}
+ const iOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;
+ const many=items.length>1,day=items[0].date;
+ const choices=items.map((e,i)=>`<label class="ics-item">
+ <input type="checkbox" value="${i}" checked ${many?'':'hidden disabled'}><span class="time">${esc(e.time)}</span>
+ <span class="grow wrap">${esc(e.title)}${e.remind>=0?`<small>${leadLabel(e.remind)}</small>`:''}</span></label>`).join('');
+ modal('\u6dfb\u52a0\u5230'+(iOS?' iPhone ':'\u7cfb\u7edf')+'\u65e5\u5386',`<div id="calendar-transfer">
+ <div class="row between"><strong>${day}\u3000\u661f\u671f${'\u65e5\u4e00\u4e8c\u4e09\u56db\u4e94\u516d'[date(day).getDay()]}</strong>${many?btn('select-export','\u53d6\u6d88\u5168\u9009','link'):''}</div>
+ <div class="ics-list">${choices}</div>
+ <p class="copy">${iOS?'\u8bf7\u5728 Safari \u4e2d\u6253\u5f00\u9884\u89c8\uff0c\u8f7b\u70b9\u300c\u6dfb\u52a0\u300d\u6216\u300c\u5168\u90e8\u6dfb\u52a0\u300d\uff0c\u518d\u6838\u5bf9\u63d0\u9192\u65f6\u95f4\u3002':'\u6253\u5f00\u6587\u4ef6\u540e\uff0c\u8bf7\u5728\u65e5\u5386\u4e2d\u786e\u8ba4\u6dfb\u52a0\u5e76\u6838\u5bf9\u63d0\u9192\u65f6\u95f4\u3002'}</p>
+ <a class="btn primary under" id="ics-preview" referrerpolicy="no-referrer"></a>
+ <p class="meta" role="status" id="ics-help">\u4ec5\u5bfc\u5165\u8fd9\u4e00\u6b21\u3002\u4e4b\u540e\u5982\u6709\u66f4\u6539\uff0c\u8bf7\u624b\u52a8\u66f4\u65b0\u624b\u673a\u65e5\u5386\u3002</p>
+ <details><summary>\u6ca1\u6709\u51fa\u73b0\u300c\u6dfb\u52a0\u300d\uff1f</summary>
+ <p class="copy meta">${iOS?'\u5982\u5728\u5fae\u4fe1\u6216\u5176\u4ed6\u5e94\u7528\u5185\u6253\u5f00\uff0c\u8bf7\u5148\u5c1d\u8bd5 Safari\u3002\u4e5f\u53ef\u7528\u82f9\u679c\u300c\u90ae\u4ef6\u300d\u628a\u65e5\u5386\u6587\u4ef6\u53d1\u7ed9\u81ea\u5df1\uff0c\u518d\u5728\u300c\u90ae\u4ef6\u300d\u91cc\u8f7b\u70b9 .ics \u9644\u4ef6\u3002':'\u8bf7\u4e0b\u8f7d .ics \u6587\u4ef6\uff0c\u5728\u65e5\u5386\u5e94\u7528\u4e2d\u5bfc\u5165\u3002'}</p>
+ <p class="meta">\u6587\u4ef6\u542b\u65e5\u7a0b\u540d\u79f0\u3001\u65f6\u95f4\u3001\u5730\u70b9\u548c\u63d0\u9192\u3002\u8bf7\u786e\u8ba4\u6536\u4ef6\u4eba\u540e\u518d\u53d1\u9001\u3002</p>
+ <div class="controls"><button type="button" class="btn soft" id="ics-share" hidden>\u5206\u4eab\u6587\u4ef6</button><a id="ics-file" class="btn soft">\u4e0b\u8f7d .ics</a></div></details></div>`);
+ const panel=$('#calendar-transfer'),checks=[...panel.querySelectorAll('input')],toggle=$('[data-act="select-export"]');
+ const primary=$('#ics-preview'),fallback=$('#ics-file'),share=$('#ics-share'),help=$('#ics-help'),hint=help.textContent;
+ let file=null,blobUrl='',timer,release=()=>{};
+ function refreshLink(){
+  clearTimeout(timer);release();
+  if(!file||!panel.isConnected||!sheet.open||document.hidden)return;
+  release=previewCalendar(primary,content,blobUrl);
+  if(calendarWorker()?.controller)timer=setTimeout(refreshLink,40000)
+ }
+ let content='';
+ const cleanup=()=>{
+  clearTimeout(timer);release();content='';
+  if(blobUrl)URL.revokeObjectURL(blobUrl);
+  blobUrl='';file=null
+ };
+ const update=()=>{
+  cleanup();
+  const selected=items.filter((_,i)=>checks[i].checked);
+  if(toggle)toggle.textContent=selected.length===items.length?'\u53d6\u6d88\u5168\u9009':'\u5168\u9009';
+  primary.innerHTML=icon('calendar',19)+'\u6253\u5f00\u65e5\u5386\u9884\u89c8'+(many?'\uff08'+selected.length+'\uff09':'');
+  primary.setAttribute('aria-disabled',!selected.length);
+  help.textContent=selected.length?hint:'\u8bf7\u81f3\u5c11\u9009\u62e9\u4e00\u6761\u65e5\u7a0b\u3002';
+  panel.querySelector('details').hidden=!selected.length;
+  if(!selected.length){primary.removeAttribute('href');fallback.removeAttribute('href');return}
+  content=calendarText(selected);
+  file=new File([content],'lvxu-'+day+'.ics',{type:'text/calendar'});
+  blobUrl=URL.createObjectURL(file);fallback.href=blobUrl;fallback.download=file.name;
+  refreshLink();
+  try{share.hidden=!(navigator.share&&navigator.canShare?.({files:[file]}))}catch{share.hidden=true}
+ };
+ if(toggle)toggle.onclick=e=>{e.stopPropagation();const on=checks.some(n=>!n.checked);checks.forEach(n=>n.checked=on);update()};
+ checks.forEach(n=>n.onchange=update);
+ share.onclick=async()=>{
+  try{await navigator.share({files:[file]})}
+  catch(e){if(e.name!=='AbortError')help.textContent='\u6b64\u6d4f\u89c8\u5668\u65e0\u6cd5\u5206\u4eab\u65e5\u5386\u6587\u4ef6\uff0c\u8bf7\u4f7f\u7528\u300c\u4e0b\u8f7d .ics\u300d\u3002'}
+ };
+ primary.onclick=()=>{if(file)help.textContent='\u8bf7\u5728\u65e5\u5386\u4e2d\u786e\u8ba4\u662f\u5426\u5df2\u6dfb\u52a0\uff0c\u907f\u514d\u91cd\u590d\u5bfc\u5165\u3002\u6ca1\u6709\u770b\u5230\u300c\u6dfb\u52a0\u300d\u65f6\uff0c\u8bf7\u5c55\u5f00\u4e0b\u65b9\u8bf4\u660e\u3002'};
+ const resume=()=>{if(!document.hidden)refreshLink()};
+ document.addEventListener('visibilitychange',resume);
+ calendarWorker()?.addEventListener('controllerchange',refreshLink);
+ sheet.addEventListener('close',function dispose(){
+  if(sheet.open&&panel.isConnected)return;
+  sheet.removeEventListener('close',dispose);
+  document.removeEventListener('visibilitychange',resume);
+  calendarWorker()?.removeEventListener('controllerchange',refreshLink);
+  cleanup()
+ });
+ update()
 }
 async function sync(){
  if(!native)return exportEvents(all(selected));
@@ -642,6 +737,11 @@ async function act(raw){
  for(const v of ['yes','no'])$(`[data-act="entrust:${v}"]`).innerHTML=box(el.value===v,v==='no')+(v==='yes'?'\u662f':'\u5426');break
  }
  case 'closed':case 'alarm':{const el=$('#form').elements[a];el.value=String(el.value!=='true');$(`[data-act="${a}"]`).innerHTML=box(el.value==='true')+(a==='closed'?'\u5df2\u7ed3\u6848':'\u65e5\u7a0b\u5f00\u59cb\u65f6\u54cd\u94c3');break}
+ case 'save-calendar':{
+  const form=$('#form');
+  if(form.reportValidity())await editor(formValues(form),true);
+  break
+ }
  case 'sync':await sync();break;
  case 'share-desk':shareDesk();break;
  case 'copy-link':await shareURL(false);break;
@@ -665,11 +765,12 @@ document.addEventListener('click',ev=>{
  const el=ev.target.closest('[data-act]');if(!el)return;
  ev.preventDefault();run(()=>act(el.dataset.act))
 });
+const formValues=form=>Object.fromEntries([...new FormData(form)].map(([k,v])=>[k,v.trim()]));
 document.addEventListener('submit',ev=>{
  ev.preventDefault();
  if(ev.target.id==='caseTiming'){if(dirtyDates())run(saveInline);return}
  if(!editor)return;
- const values=Object.fromEntries([...new FormData(ev.target)].map(([k,v])=>[k,v.trim()]));
+ const values=formValues(ev.target);
  run(()=>editor(values))
 });
 document.addEventListener('change',e=>{if(sheet.open&&$('#form .error'))$('#form .error').textContent=''});
