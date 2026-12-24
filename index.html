@@ -100,6 +100,30 @@ dialog::backdrop{background:rgba(19,25,39,.41)}
 .share-box img{width:min(62vw,225px,32dvh);height:auto;margin:12px auto;border:1px solid var(--line);border-radius:16px;-webkit-touch-callout:default}
 #share-address{font-size:16px;padding:11px 9px;direction:ltr;margin-top:9px;-webkit-user-select:text;user-select:text}
 #share-status{margin-top:12px;font-size:14px}
+.dates time{display:block;color:var(--blue);font-size:.88rem;font-weight:600;margin-top:1px}
+.matter-info h2{margin:12px 0 4px;font-size:1.33rem}
+.matter-info .meta{margin-top:10px;font-size:.94rem}
+.person{flex:1;display:grid;grid-template-columns:20px 5.8em minmax(0,1fr);gap:9px;align-items:center;text-align:left;font-size:.94rem;font-weight:500;min-height:44px}
+.person span{position:relative}
+.person span::after{content:"";position:absolute;top:10%;height:80%;right:0;border-right:1px solid var(--line)}
+.person b{font-size:1rem;font-weight:500;padding-left:3px}
+.client-phone b{font-variant-numeric:tabular-nums;color:var(--blue);font-weight:650}
+.person .missing{font-size:.92rem;font-weight:400;color:var(--muted)}
+.dial{color:var(--blue);background:var(--ice);width:40px;height:40px;border-radius:13px}
+.when{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:12px;gap:18px;font-variant-numeric:tabular-nums}
+.when-col{position:relative;display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
+.when-col+.when-col::before{content:"";position:absolute;left:-9px;top:1px;bottom:1px;border-left:1px solid var(--line)}
+.when-col strong{font-size:.98rem}
+.matter-info .when-col strong{color:var(--muted);font-weight:500;font-size:.9rem}
+.when-part{display:flex;align-items:center;background:var(--ice);border-radius:11px;overflow:hidden;min-height:44px}
+.when-part:focus-within{box-shadow:inset 0 0 0 1.5px var(--blue)}
+.when-part input.when-value{font-size:16px;line-height:1.35;border:0;outline:0;min-width:0;flex:1;padding:9px 0 9px 9px;min-height:44px;color:var(--ink);background:transparent}
+.when-part input[aria-invalid]{color:var(--red)}
+.when-icon{display:grid;place-items:center;position:relative;width:40px;flex:none;align-self:stretch}
+.when-icon input[data-clock]{position:absolute;inset:0;width:100%;height:100%;min-height:0;opacity:0;padding:0;cursor:pointer;font-size:16px}
+.when-icon input::-webkit-calendar-picker-indicator{position:absolute;inset:0;margin:0;width:100%;height:100%;padding:0;cursor:pointer}
+@media(max-width:379px){.when{gap:12px}.when-col+.when-col::before{left:-6px}.when-icon{width:36px}.when-part input.when-value{padding-left:7px}.person{gap:7px;grid-template-columns:18px 5.5em minmax(0,1fr)}.person b{padding-left:0}}
+@media(max-width:349px){.when{grid-template-columns:minmax(0,1fr)}.when-col+.when-col::before{display:none}.person{grid-template-columns:16px 5.3em minmax(0,1fr);font-size:.86rem}.person b{font-size:.92rem}.client-phone{gap:3px}.dial{width:35px;height:38px}}
 #nosave{background:#fff3cd;padding:14px 20px;text-align:center}#nosave button{color:var(--blue);text-decoration:underline}
 .brand,.wide-only{display:none}
 @media(min-width:900px){
@@ -165,6 +189,7 @@ let db,alarmReady=false,screen='home',selected=today(),week=false,filter=0,searc
 const key='lvxu.workbench.1:'+new URL('./',location.href).pathname, all=d=>db.events.filter(e=>!d||e.date===d).sort(sort), lookup=(k,id)=>db[k].find(x=>x.id===id), done=e=>e.done??(dt(e)<=new Date()), linked=id=>all().filter(e=>e.caseId===id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const glyphs={
+ phone:'M5 2.5h3q1 0 1.5 1.5l1 3.5q.5 1-.5 2L8.5 11q1.5 3 4.5 4.5l1.5-1.5q1-1 2-.5l3.5 1q1.5.5 1.5 1.5v3q0 3-3.5 2.5C10 20.5 3.5 14 2.5 6Q2 2.5 5 2.5Z',
  share:'M12 15V2m-5 5 5-5 5 5M7 10H5q-2 0-2 2v8q0 2 2 2h14q2 0 2-2v-8q0-2-2-2h-2',
  home:'M3 10 12 2l9 8v11h-6v-7H9v7H3Z',
  calendar:'M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2M7 3v4m10-4v4M3 10h18m-13 5h5',
@@ -198,9 +223,10 @@ function taskCard(compact=false){
  const items=db.tasks.filter(t=>t.date===today()), total=items.length,count=items.filter(t=>t.done).length, percent=100*count/(total||1)+'%', progress=`${count}/${total} \u5df2\u5b8c\u6210`;
  return card((bulk?bulkHead():compact?title('go:tasks',`<span class="ring" style="--progress:${percent}"></span>\u4eca\u65e5\u4efb\u52a1`,progress):`<h2><span class="sq" style="background:var(--red)"></span>${progress}</h2><div class="bar" style="--progress:${percent}"></div>`)+taskRows('tasks',compact?items.slice(0,3):items,compact))
 }
+const locationOf=e=>e.type==='\u5199\u6750\u6599'?'':e.location||'';
 function timeline(rows,compact=false){
  return `<div class="${compact?'compact':''}">${rows.map(e=>{
-  const sub=compact?[]:[e.type==='\u54a8\u8be2'&&e.entrusted?(e.entrusted==='yes'?'\u5df2\u59d4\u6258':'\u672a\u59d4\u6258'):'',e.location,e.type==='\u5f00\u5ead'&&e.room,e.remind>=0?'\u63d0\u9192 \u00b7 '+leadLabel(e.remind):'',e.alarm?'\u5df2\u8bbe\u95f9\u94c3':''].filter(Boolean);
+  const sub=compact?[]:[e.type==='\u54a8\u8be2'&&e.entrusted?(e.entrusted==='yes'?'\u5df2\u59d4\u6258':'\u672a\u59d4\u6258'):'',locationOf(e),e.type==='\u5f00\u5ead'&&e.room,e.remind>=0?'\u63d0\u9192 \u00b7 '+leadLabel(e.remind):'',e.alarm?'\u5df2\u8bbe\u95f9\u94c3':''].filter(Boolean);
   return `<div class="row event">${btn(bulk?'choose:'+e.id:'event:'+e.id,`<span class="point ${dt(e)<=new Date()?'past':''}"></span><span class="time">${e.time}</span><span class="grow wrap">${esc(e.title)}${sub.map(t=>`<small>${esc(t)}</small>`).join('')}</span>`,'summary left grow')}${bulk?choose(e)+del('events',e):done(e)?mark('tick:events:'+e.id,true,'\u5b8c\u6210 '+e.title):btn('tick:events:'+e.id,box(false),'hit','\u5b8c\u6210 '+e.title)}</div>`
  }).join('')||empty('\u8fd9\u4e00\u5929\u6682\u65e0\u65e5\u7a0b')}</div>`
 }
@@ -228,10 +254,82 @@ function calendar(){
 
 
 function casesShown(){const s=search.trim().toLowerCase();return db.cases.filter(x=>(!filter||!!x.closed===(filter===2))&&[x.title,x.client,x.phone].some(v=>String(v||'').toLowerCase().includes(s)))}
-function caseInfo(c){
- return `<div class="title"><h2 class="grow">${esc(c.title)}</h2><span class="tag ${c.closed?'closed':''}">${c.closed?'\u5df2\u7ed3\u6848':'\u529e\u7406\u4e2d'}</span></div><p class="meta">\u59d4\u6258\u4eba\u3000\u00b7\u3000${esc(c.client||'\u672a\u586b\u5199')}</p>
- <div class="dates"><span><small>\u53d7\u7406\u65e5\u671f</small><strong>${esc(c.acceptedOn||'\u672a\u586b\u5199')}</strong></span><span><small>\u622a\u81f3\u65e5\u671f</small><strong>${esc(c.dueOn||'\u672a\u586b\u5199')}</strong></span></div>`
+const periods=[['\u53d7\u7406','acceptedOn','acceptedTime'],['\u622a\u6b62','dueOn','dueTime']];
+function dateSummary(c){
+ return '<div class="dates">'+periods.map(([name,d,t])=>`<span><small>${name}\u65e5\u671f</small><strong>${esc(c[d]||'\u672a\u586b\u5199')}</strong>${c[t]?`<time>${esc(c[t])}</time>`:''}</span>`).join('')+'</div>'
 }
+function caseInfo(c){
+ return `<div class="title"><h2 class="grow">${esc(c.title)}</h2><span class="tag ${c.closed?'closed':''}">${c.closed?'\u5df2\u7ed3\u6848':'\u529e\u7406\u4e2d'}</span></div><p class="meta">\u59d4\u6258\u4eba\u3000\u00b7\u3000${esc(c.client||'\u672a\u586b\u5199')}</p>`+dateSummary(c)
+}
+function parsePart(raw,isDay){
+ let s=String(raw??'').trim().replace(/\uff1a/g,':');
+ if(!s)return '';
+ if(isDay){
+  const m=/^(\d{4})(?:[-./](\d{1,2})[-./](\d{1,2})|(\d{2})(\d{2}))$/.exec(s);
+  if(!m||+m[1]===0)return null;
+  s=m[1]+'-'+pad(m[2]||m[4])+'-'+pad(m[3]||m[5]);
+  const parsed=new Date(s+'T00:00:00Z');
+  return Number.isFinite(+parsed)&&parsed.toISOString().slice(0,10)===s?s:null
+ }
+ const m=/^(\d{1,2}):?(\d{2})$/.exec(s);
+ return m&&+m[1]<24&&+m[2]<60?pad(m[1])+':'+m[2]:null
+}
+function checkDates(data){
+ for(const [name,d,t] of periods){
+  const day=parsePart(data[d],true),hour=parsePart(data[t],false);
+  if(day===null)return [d,'\u8bf7\u586b\u5199\u6709\u6548\u7684'+name+'\u65e5\u671f\uff0c\u4f8b\u5982 20261225'];
+  if(hour===null)return [t,'\u8bf7\u586b\u5199\u6709\u6548\u7684'+name+'\u65f6\u95f4\uff0c\u4f8b\u5982 0930'];
+  if(hour&&!day)return [d,'\u8bf7\u5148\u586b\u5199'+name+'\u65e5\u671f'];
+  data[d]=day;data[t]=hour
+ }
+ if(data.acceptedOn&&data.dueOn){
+  if(data.dueOn<data.acceptedOn)return ['dueOn','\u622a\u6b62\u65e5\u671f\u4e0d\u80fd\u65e9\u4e8e\u53d7\u7406\u65e5\u671f'];
+  if(data.acceptedOn===data.dueOn&&data.acceptedTime&&data.dueTime&&data.dueTime<data.acceptedTime)
+   return ['dueTime','\u622a\u6b62\u65f6\u95f4\u4e0d\u80fd\u65e9\u4e8e\u53d7\u7406\u65f6\u95f4']
+ }
+}
+function dateFields(c){
+ const part=(key,label,day)=>{
+  const type=day?'date':'time',s=esc(c[key]||'');
+  return `<div class="when-part"><input name="${key}" class="when-value" aria-label="${label}" value="${s}" type="text" inputmode="numeric" autocomplete="off" placeholder="\u586b\u5199${day?'\u65e5\u671f':'\u65f6\u95f4'}" enterkeyhint="done">
+  <span class="when-icon">${icon(day?'calendar':'clock',19)}<input type="${type}" aria-label="\u9009\u62e9${label}" value="${s}" autocomplete="off" data-clock="${key}"></span></div>`
+ };
+ return '<div class="when">'+periods.map(([name,d,t])=>`<div class="when-col"><strong>${name}\u65e5\u671f</strong>${part(d,name+'\u65e5\u671f',true)}${part(t,name+'\u65f6\u95f4',false)}</div>`).join('')+'</div>'
+}
+function dirtyDates(){
+ const form=$('#caseTiming');
+ return !!form&&[...form.querySelectorAll('.when-value')].some(n=>n.value!==n.defaultValue)
+}
+function checkDateForm(form,data){
+ const issue=checkDates(data);
+ if(!issue)return true;
+ const input=form.elements[issue[0]];
+ input.setAttribute('aria-invalid','true');
+ form.querySelector('.error').textContent=issue[1];
+ input.focus();input.scrollIntoView({block:'center'});return false
+}
+function saveInline(){
+ const form=$('#caseTiming'),values=Object.fromEntries(new FormData(form));
+ if(!checkDateForm(form,values))return false;
+ replace('cases',{...lookup('cases',caseId),...values});finish('\u65e5\u671f\u65f6\u95f4\u5df2\u4fdd\u5b58');return true
+}
+function updatePart(input){
+ const part=input.closest('.when-part');
+ if(!part)return;
+ const value=part.querySelector('.when-value'),picker=part.querySelector('[data-clock]');
+ if(input===picker)value.value=picker.value;
+ else picker.value=parsePart(value.value,picker.type==='date')||'';
+ const form=value.form;form.querySelector('.error').textContent='';
+ for(const n of form.querySelectorAll('[aria-invalid]'))n.removeAttribute('aria-invalid');
+ if(form.id==='caseTiming')form.querySelector('.controls').hidden=!dirtyDates()
+}
+document.addEventListener('focusout',ev=>{
+ if(!ev.target.matches('.when-value'))return;
+ const el=ev.target,normalized=parsePart(el.value,el.name.endsWith('On'));
+ if(normalized!==null&&normalized!==el.value){el.value=normalized;updatePart(el)}
+});
+document.addEventListener('input',ev=>updatePart(ev.target));
+document.addEventListener('change',ev=>updatePart(ev.target));
 function results(){
  return (bulk?card(bulkHead()):'')+(casesShown().map(c=>{
  const rows=linked(c.id),future=rows.find(e=>!done(e)&&dt(e)>new Date()),a=(bulk?'choose:':'matter:')+c.id;
@@ -240,8 +338,21 @@ function results(){
 }
 function cases(){return head('\u6848\u4ef6',edit()+(bulk?'':circle('case:','add','\u6dfb\u52a0\u6848\u4ef6','soft')),false)+`<input type="search" id="search" placeholder="\u641c\u7d22\u6848\u4ef6\u540d\u79f0\u6216\u59d4\u6258\u4eba" value="${esc(search)}" ${bulk?'disabled':''}><div class="fieldline filter">${['\u5168\u90e8','\u529e\u7406\u4e2d','\u5df2\u7ed3\u6848'].map((n,i)=>btn('filter:'+i,n,'segment '+(filter===i?'current':''))).join('')}</div><div id="results">${results()}</div>`}
 const dial=t=>native?link('phone:'+t,esc(t)):`<a class="link" href="tel:${esc(t.replace(/[^\d+]/g,''))}">${esc(t)}</a>`;
-function matter(){const c=lookup('cases',caseId);if(!c)return head('\u6848\u4ef6\u8be6\u60c5')+empty('\u6848\u4ef6\u5df2\u5220\u9664');
-return head('\u6848\u4ef6\u8be6\u60c5',circle('case:'+c.id,'pen','\u7f16\u8f91\u6848\u4ef6'))+card(caseInfo(c)+(c.phone?`<p class="meta">\u59d4\u6258\u4eba\u7535\u8bdd\u3000${dial(c.phone)}</p>`:'')+(!native&&c.phone&&c.client?link('contact','\u5bfc\u51fa\u59d4\u6258\u4eba\u540d\u7247'):'')+`<p class="meta copy">${esc(c.note)}</p>`)+card(`<div class="title"><h2><i class="sq"></i>\u5173\u8054\u65e5\u7a0b</h2>${link('event:',icon('add',16)+'\u6dfb\u52a0')}</div>`+grouped(linked(c.id)))+btn('case:'+c.id,'\u7f16\u8f91\u6848\u4ef6','btn soft')}
+function matter(){
+ const c=lookup('cases',caseId);if(!c)return head('\u6848\u4ef6\u8be6\u60c5')+empty('\u6848\u4ef6\u5df2\u5220\u9664');
+ const phone=String(c.phone||'').trim(),tel=phone.replace(/[^\d+]/g,'');
+ const contact=(name,k,glyph,value)=>btn('person:'+k,icon(glyph,19)+'<span>'+name+'</span><b class="wrap '+(value?'':'missing')+'">'+esc(value||'\u70b9\u51fb\u586b\u5199')+'</b>','person','\u7f16\u8f91'+name);
+ const callButton=!/\d/.test(tel)?'':native?btn('phone:'+tel,icon('phone',19),'dial','\u62e8\u6253\u59d4\u6258\u4eba\u7535\u8bdd'):`<a class="dial" aria-label="\u62e8\u6253\u59d4\u6258\u4eba\u7535\u8bdd" href="tel:${tel}">${icon('phone',19)}</a>`;
+ const info=`<div class="tag wide">${c.closed?'\u5df2\u7ed3\u6848':'\u529e\u7406\u4e2d'}</div><h2>${esc(c.title)}</h2>
+ <div class="row">${contact('\u59d4\u6258\u4eba','client','me',c.client)}</div>
+ <div class="row client-phone">${contact('\u59d4\u6258\u4eba\u7535\u8bdd','phone','phone',phone)}${callButton}</div>
+ <form id="caseTiming">${dateFields(c)}<p class="error" role="alert"></p><div class="controls" hidden>${btn('reset-dates','\u53d6\u6d88','btn soft')}<button type="submit" class="btn primary">\u4fdd\u5b58\u65e5\u671f\u65f6\u95f4</button></div></form>
+ ${c.note?`<p class="meta copy">${esc(c.note)}</p>`:''}`;
+ const related=card(`<div class="title"><h2><i class="sq"></i>\u5173\u8054\u65e5\u7a0b</h2>${link('event:',icon('add',16)+'\u6dfb\u52a0')}</div>`+grouped(linked(c.id)));
+ const editButton=btn('case:'+c.id,'\u7f16\u8f91\u6848\u4ef6','btn soft');
+ const tools=!native&&phone&&c.client?`<div class="controls">${editButton}${btn('contact','\u5bfc\u51fa\u59d4\u6258\u4eba\u540d\u7247','btn soft')}</div>`:editButton;
+ return head('\u6848\u4ef6\u8be6\u60c5',circle('case:'+c.id,'pen','\u7f16\u8f91\u6848\u4ef6'))+card(info,'matter-info')+related+tools
+}
 function hearings(){
  const rows=all().filter(x=>x.type==='\u5f00\u5ead'),up=rows.filter(e=>dt(e)>new Date()),past=rows.filter(e=>dt(e)<=new Date());
  return head('\u5f00\u5ead\u6392\u7a0b',circle('hearing','add','\u6dfb\u52a0\u5f00\u5ead'))+(up.length?card('<h2>\u5373\u5c06\u5f00\u5ead</h2>'+grouped(up)):'')+plus('hearing','\u6dfb\u52a0\u5f00\u5ead')+(past.length?card('<h2>\u5df2\u8fc7\u65f6\u95f4</h2>'+grouped(past),'under'):'')
@@ -269,7 +380,7 @@ async function shareURL(system){
 
 function me(){
  let p=db.profile;
- return head('\u6211\u7684',btn('share-desk',icon('share',18)+'\u5206\u4eab\u5f8b\u5e8f','share-entry link'),false)+`<div class="row profile">${btn('photo',avatar(74),'','\u66f4\u6362\u5934\u50cf')}<div class="grow"><h2>${esc(p.name||'\u8bf7\u586b\u5199\u59d3\u540d')}</h2><p class="meta">${esc(p.firm)}</p>${link('photo','\u66f4\u6362\u5934\u50cf')}</div></div>`+card(title('profile','\u4e2a\u4eba\u8d44\u6599','\u7f16\u8f91')+[['\u59d3\u540d','name'],['\u6240\u5c5e\u5f8b\u6240','firm'],['\u6267\u4e1a\u9886\u57df','specialty'],['\u6267\u4e1a\u8bc1\u53f7','license']].map(([l,k])=>`<p class="copy">${l}\u3000\u00b7\u3000${esc(p[k]||'\u672a\u586b\u5199')}</p>`).join(''))+card(title('go:settings','\u8bbe\u7f6e','\u8fdb\u5165')+'<p class="meta">\u63d0\u9192\u3001\u901a\u8baf\u5f55\u3001\u672c\u673a\u5907\u4efd\u548c\u793a\u4f8b\u6570\u636e</p>')+`<p class="meta center">\u5f8b\u5e8f\u3000\u00b7\u30001.2\u3000${'\u7f51\u9875\u7248'}</p>`
+ return head('\u6211\u7684',btn('share-desk',icon('share',18)+'\u5206\u4eab\u5f8b\u5e8f','share-entry link'),false)+`<div class="row profile">${btn('photo',avatar(74),'','\u66f4\u6362\u5934\u50cf')}<div class="grow"><h2>${esc(p.name||'\u8bf7\u586b\u5199\u59d3\u540d')}</h2><p class="meta">${esc(p.firm)}</p>${link('photo','\u66f4\u6362\u5934\u50cf')}</div></div>`+card(title('profile','\u4e2a\u4eba\u8d44\u6599','\u7f16\u8f91')+[['\u59d3\u540d','name'],['\u6240\u5c5e\u5f8b\u6240','firm'],['\u6267\u4e1a\u9886\u57df','specialty'],['\u6267\u4e1a\u8bc1\u53f7','license']].map(([l,k])=>`<p class="copy">${l}\u3000\u00b7\u3000${esc(p[k]||'\u672a\u586b\u5199')}</p>`).join(''))+card(title('go:settings','\u8bbe\u7f6e','\u8fdb\u5165')+'<p class="meta">\u63d0\u9192\u3001\u901a\u8baf\u5f55\u3001\u672c\u673a\u5907\u4efd\u548c\u793a\u4f8b\u6570\u636e</p>')+`<p class="meta center">\u5f8b\u5e8f\u3000\u00b7\u30001.3\u3000${'\u7f51\u9875\u7248'}</p>`
 }
 function settings(){
  return head('\u8bbe\u7f6e')+card(`<h2>\u63d0\u9192\u4e0e\u901a\u8baf\u5f55</h2>${native?btn('permission','\u5141\u8bb8\u5e94\u7528\u901a\u77e5','btn soft under')+btn('auto',box(db.autoContact)+'\u81ea\u52a8\u6dfb\u52a0\u59d4\u6258\u4eba\u5230\u901a\u8baf\u5f55','wide hit under')+'<p class="meta">\u6388\u6743\u540e\u4fdd\u5b58\u6848\u4ef6\u65f6\uff0c\u59d3\u540d\u548c\u7535\u8bdd\u90fd\u5df2\u586b\u5199\u624d\u4f1a\u6dfb\u52a0\u3002\u5df2\u6709\u53f7\u7801\u4f1a\u8df3\u8fc7\u3002\u5220\u9664\u6848\u4ef6\u4f1a\u4fdd\u7559\u8054\u7cfb\u4eba\u3002</p>':'<p class="meta copy">\u5728\u65e5\u7a0b\u4e2d\u9009\u62e9\u63d0\u9192\u65f6\u95f4\uff0c\u518d\u628a\u65e5\u7a0b\u6587\u4ef6\u5bfc\u5165 \u7cfb\u7edf\u65e5\u5386\u3002\u7f51\u9875\u5173\u95ed\u65f6\u7531\u65e5\u5386\u63d0\u9192\u3002\u59d4\u6258\u4eba\u540d\u7247\u53ef\u4ece\u6848\u4ef6\u8be6\u60c5\u5bfc\u51fa\u3002</p>'}`)+card(`<h2>\u672c\u673a\u8d44\u6599</h2><p class="meta copy">\u5f53\u524d\u6709 ${db.cases.length} \u4e2a\u6848\u4ef6\u548c ${db.events.length} \u6761\u65e5\u7a0b\u3002\u8d44\u6599\u53ea\u5b58\u5728\u5f53\u524d\u8bbe\u5907\u7684${native?'\u5e94\u7528\u5185':'\u6d4f\u89c8\u5668\u4e2d'}\uff0c\u8bf7\u5b9a\u671f\u5907\u4efd\u3002\u5907\u4efd\u5305\u542b\u4e2a\u4eba\u8d44\u6599\uff0c\u8bf7\u59a5\u5584\u4fdd\u7ba1\u3002</p>${btn('backup','\u5bfc\u51fa\u672c\u673a\u5907\u4efd','btn primary under')}${btn('restore','\u5bfc\u5165\u5907\u4efd','btn soft under')}`)+(db.sample?btn('clear','\u6e05\u9664\u793a\u4f8b\u6570\u636e','btn danger'):'')+(!native?`<p class="meta under copy">iPhone \u7528\u6237\u53ef\u5728 Safari \u4e2d\u9009\u62e9\u300c\u5206\u4eab\u300d\u2192\u300c\u6dfb\u52a0\u5230\u4e3b\u5c4f\u5e55\u300d\u3002\u5207\u6362\u8bbe\u5907\u3001\u6d4f\u89c8\u5668\u6216\u5165\u53e3\u524d\uff0c\u8bf7\u5148\u5bfc\u51fa\u5907\u4efd\u3002\u5404\u5165\u53e3\u7684\u8d44\u6599\u72ec\u7acb\u4fdd\u5b58\u3002</p>`:'')
@@ -334,10 +445,10 @@ function profileForm(){
 function caseForm(id){
  const c=lookup('cases',id)||{id:uid()};
  modal(icon('cases',23)+(id?'\u7f16\u8f91':'\u6dfb\u52a0')+'\u6848\u4ef6',field('\u6848\u4ef6\u540d\u79f0','title',c.title,'text','','required')+field('\u59d4\u6258\u4eba','client',c.client)+field('\u59d4\u6258\u4eba\u7535\u8bdd','phone',c.phone,'tel')+
- `<div class="fieldline dateset">${field('\u53d7\u7406\u65e5\u671f','acceptedOn',c.acceptedOn,'date')}${field('\u622a\u81f3\u65e5\u671f','dueOn',c.dueOn,'date')}</div><label>\u6848\u4ef6\u5907\u6ce8<textarea name="note" placeholder="\u586b\u5199\u6848\u4ef6\u5907\u6ce8">${esc(c.note)}</textarea></label>
+ dateFields(c)+`<label>\u6848\u4ef6\u5907\u6ce8<textarea name="note" placeholder="\u586b\u5199\u6848\u4ef6\u5907\u6ce8">${esc(c.note)}</textarea></label>
  <input type="hidden" name="closed" value="${!!c.closed}">${btn('closed',box(c.closed)+'\u5df2\u7ed3\u6848','hit')}`+(id?btn('delete:cases:'+id,'\u5220\u9664\u6848\u4ef6','btn danger under'):''),'\u4fdd\u5b58',async v=>{
  if(!v.title)return fail('\u8bf7\u586b\u5199\u6848\u4ef6\u540d\u79f0');
- if(v.acceptedOn&&v.dueOn&&v.dueOn<v.acceptedOn)return fail('\u622a\u81f3\u65e5\u671f\u4e0d\u80fd\u65e9\u4e8e\u53d7\u7406\u65e5\u671f');
+ if(!checkDateForm($('#form'),v))return;
  replace('cases',{...c,...v,closed:v.closed==='true'});if(!id){filter=0;search='';caseId=c.id;go('matter')}finish('\u6848\u4ef6\u5df2\u4fdd\u5b58');
  if(native&&db.autoContact&&v.client&&v.phone)say(await call('contact',{name:v.client,phone:v.phone}))
  })
@@ -352,6 +463,7 @@ function setType(t){
  body.value=bare(bare(body.value,last),t);
  f.elements.type.value=t;$('#prefix').textContent=t?t+'\uff1a':'';$('#locationLabel').textContent=t==='\u5f00\u5ead'?'\u6cd5\u9662\u540d\u79f0':'\u5730\u70b9';
  f.elements.location.placeholder=t==='\u5f00\u5ead'?'\u8f93\u5165\u6cd5\u9662\u540d\u79f0':'\u586b\u5199\u5730\u70b9';
+ f.elements.location.closest('label').hidden=t==='\u5199\u6750\u6599';f.elements.location.disabled=t==='\u5199\u6750\u6599';
  $('#hearingFields').hidden=t!=='\u5f00\u5ead';$('#consultFields').hidden=t!=='\u54a8\u8be2';
  for(const el of f.querySelectorAll('[data-kind]')){el.classList.toggle('on',el.dataset.kind===t);el.setAttribute('aria-pressed',el.dataset.kind===t)}
 }
@@ -364,7 +476,7 @@ function eventForm(id,hearing=false){
  <div class="caption">\u65e5\u7a0b\u7c7b\u578b</div><input name="type" type="hidden" value="${t}"><div class="fieldline">${types.map(x=>btn('type:'+x,x,'segment','',`data-kind="${x}"`)).join('')}</div>
  <div id="consultFields"><div class="row under"><strong>\u59d4\u6258</strong><input type="hidden" name="entrusted" value="${esc(choice)}">${['yes','no'].map((v,i)=>btn('entrust:'+v,box(choice===v,!!i)+(i?'\u5426':'\u662f'),'hit grow')).join('')}</div></div>
  <div class="fieldline dateset">${field('\u65e5\u671f','date',e.date,'date','','required')}${field('\u65f6\u95f4','time',e.time,'time','','required')}</div>
- <label><span id="locationLabel">\u5730\u70b9</span><input name="location" value="${esc(e.location)}"></label>
+ <label><span id="locationLabel">\u5730\u70b9</span><input name="location" value="${esc(locationOf(e))}"></label>
  <div id="hearingFields">${field('\u6cd5\u5ead\u540d\u79f0','room',e.room)}<div class="fieldline under">${field('\u6cd5\u5b98\u59d3\u540d','judge',e.judge)}${field('\u8054\u7cfb\u7535\u8bdd','judgePhone',e.judgePhone,'tel')}</div>${e.judgePhone?dial(e.judgePhone):''}</div>
  ${options('\u5173\u8054\u6848\u4ef6','caseId',[['','\u4e0d\u5173\u8054'],...related],e.caseId||'')}${options(native?'\u5e94\u7528\u63d0\u9192':'\u65e5\u5386\u63d0\u9192','remind',leads.map(n=>[n,leadLabel(n)]),e.remind??-1)}
  ${native&&alarmReady?`<input type="hidden" name="alarm" value="${!!e.alarm}">${btn('alarm',box(e.alarm)+'\u65e5\u7a0b\u5f00\u59cb\u65f6\u54cd\u94c3','hit under')}`:''}
@@ -374,6 +486,7 @@ function eventForm(id,hearing=false){
  if(!title)return fail('\u8bf7\u586b\u5199\u65e5\u7a0b\u540d\u79f0');
  const item={...e,...v,title:(v.type?v.type+'\uff1a':'')+title,remind:+v.remind,alarm:v.alarm==='true',entrusted:v.type==='\u54a8\u8be2'?v.entrusted:''};
  delete item.body;
+ if(item.type==='\u5199\u6750\u6599')delete item.location;
  if(item.type!=='\u5f00\u5ead')item.judge=item.judgePhone=item.room='';
  if(item.date!==e.date||item.time!==e.time)delete item.done;
  if(!isFinite(dt(item))||dateKey(dt(item))!==v.date||pad(dt(item).getHours())!==v.time.slice(0,2))return fail('\u8bf7\u9009\u62e9\u6709\u6548\u7684\u672c\u5730\u65e5\u671f\u548c\u65f6\u95f4');
@@ -392,9 +505,10 @@ async function remind(e){
 const escapeCard=s=>String(s??'').replace(/\\/g,'\\\\').replace(/\r?\n/g,'\\n').replace(/[,;]/g,'\\$&');
 const utc=d=>new Date(d).toISOString().replace(/[-:]/g,'').split('.')[0]+'Z';
 function calendarText(items){
- const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//LvXu//iPhone 1.2//ZH','CALSCALE:GREGORIAN'];
+ const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//LvXu//iPhone 1.3//ZH','CALSCALE:GREGORIAN'];
  items.forEach(e=>{
- lines.push('BEGIN:VEVENT','UID:'+e.id+'@lvxu.local','DTSTAMP:'+utc(Date.now()),'DTSTART:'+utc(dt(e)),'DTEND:'+utc(+dt(e)+3600000),'SUMMARY:'+escapeCard(e.title),'LOCATION:'+escapeCard(e.location));
+ lines.push('BEGIN:VEVENT','UID:'+e.id+'@lvxu.local','DTSTAMP:'+utc(Date.now()),'DTSTART:'+utc(dt(e)),'DTEND:'+utc(+dt(e)+3600000),'SUMMARY:'+escapeCard(e.title));
+ if(locationOf(e))lines.push('LOCATION:'+escapeCard(locationOf(e)));
  if(e.remind>=0)lines.push('BEGIN:VALARM','ACTION:DISPLAY','TRIGGER:'+(e.remind?'-PT'+e.remind+'M':'PT0M'),'DESCRIPTION:'+escapeCard(e.title),'END:VALARM');
  lines.push('END:VEVENT')
  });
@@ -418,7 +532,7 @@ async function sync(){
  if(!calendars.length)return say('\u6ca1\u6709\u53ef\u5199\u5165\u7684\u65e5\u5386');
  const local=db.events.filter(e=>!e.source&&!e.sample);
  modal('\u540c\u6b65\u624b\u673a\u65e5\u5386',options('\u9009\u62e9\u65e5\u5386','target',calendars.map(c=>[c.id,c.name]),db.lastCalendar)+`<p class="meta copy">\u5c06\u5f8b\u5e8f\u65e5\u7a0b\u7684\u6807\u9898\u3001\u65f6\u95f4\u548c\u5730\u70b9\u5199\u5165\u6240\u9009\u65e5\u5386\uff0c\u540c\u65f6\u8bfb\u53d6\u8fc7\u53bb 90 \u5929\u81f3\u672a\u6765\u4e00\u5e74\u5185\u7684\u65e5\u7a0b\u3002\u8df3\u8fc7\u793a\u4f8b\u6570\u636e\u548c\u5df2\u5173\u8054\u5176\u4ed6\u65e5\u5386\u7684\u65e5\u7a0b\u3002\u540c\u4e00\u65e5\u7a0b\u4e24\u7aef\u5747\u6709\u4fee\u6539\u65f6\u4ee5\u5f8b\u5e8f\u4e3a\u51c6\u3002\u5df2\u5728\u5f8b\u5e8f\u5220\u9664\u7684\u540c\u6b65\u9879\u76ee\u4f1a\u4ece\u8be5\u65e5\u5386\u79fb\u9664\u3002</p>`,'\u540c\u6b65',async v=>{
- const data=local.filter(e=>!e.calendar||e.calendar===v.target).map(e=>({id:e.id,remote:e.remote||'',sig:e.sig||'',title:e.title,when:+dt(e),location:e.location||''}));
+ const data=local.filter(e=>!e.calendar||e.calendar===v.target).map(e=>({id:e.id,remote:e.remote||'',sig:e.sig||'',title:e.title,when:+dt(e),location:locationOf(e)}));
  const result=await call('sync',{target:v.target,events:data,deleted:db.deleted.filter(e=>e.calendar===v.target)});
  const changed=[];
  for(const item of result.owned){
@@ -458,6 +572,7 @@ function importData(str){
  for(const e of x[k]){
  if(!/^[0-9a-f-]{36}$/i.test(e.id)||seen.has(e.id)||typeof e.title!=='string'||(k!=='cases'&&!validDate(e.date)))throw Error();
  seen.add(e.id);
+ if(k==='cases'&&checkDates(e))throw Error();
  if(k==='events'){
  if(!/^\d{2}:\d{2}$/.test(e.time)||!isFinite(dt(e)))throw Error();
  e.alarm=false;e.remind=-1;for(const p of ['source','calendar','sig','remote','localEdit'])delete e[p]
@@ -486,7 +601,16 @@ $('#photo').onchange=async function(){
 
 async function act(raw){
  const [a,b,c]=raw.split(':');
+ if(!sheet.open&&dirtyDates()&&!['reset-dates','phone','contact'].includes(a)){
+  modal('\u4fdd\u5b58\u65e5\u671f\u548c\u65f6\u95f4\uff1f','<p class="copy">\u672c\u6b21\u4fee\u6539\u5c1a\u672a\u4fdd\u5b58\u3002</p>'+btn('discard-dates','\u653e\u5f03\u4fee\u6539','btn danger under'),'\u4fdd\u5b58',async()=>{
+   sheet.close();if(saveInline())await act(raw)
+  });
+  $('[data-act="discard-dates"]').onclick=ev=>{ev.stopPropagation();sheet.close();render();run(()=>act(raw))};
+  return
+ }
  switch(a){
+ case 'reset-dates':render();break;
+ case 'person':caseForm(caseId);$('#form').elements[b].focus();break;
  case 'close':sheet.close();break;
  case 'back':back();break;
  case 'tab':go(b,true);break;
@@ -542,14 +666,20 @@ document.addEventListener('click',ev=>{
  ev.preventDefault();run(()=>act(el.dataset.act))
 });
 document.addEventListener('submit',ev=>{
- ev.preventDefault();if(!editor)return;
+ ev.preventDefault();
+ if(ev.target.id==='caseTiming'){if(dirtyDates())run(saveInline);return}
+ if(!editor)return;
  const values=Object.fromEntries([...new FormData(ev.target)].map(([k,v])=>[k,v.trim()]));
  run(()=>editor(values))
 });
 document.addEventListener('change',e=>{if(sheet.open&&$('#form .error'))$('#form .error').textContent=''});
 document.addEventListener('input',e=>{if(sheet.open&&$('#form .error'))$('#form .error').textContent='';if(e.target.id==='search'){search=e.target.value;$('#results').innerHTML=results()}});
 sheet.addEventListener('cancel',e=>{if(busy)e.preventDefault()});
-function fresh(){if(!db||busy||sheet.open||bulk||document.activeElement?.id==='search'||!['home','calendar','day','hearings','matter'].includes(screen))return;render()}
+function fresh(){
+ if(!db||busy||sheet.open||bulk||document.activeElement?.id==='search'||!['home','calendar','day','hearings','matter'].includes(screen))return;
+ if(screen==='matter'&&(dirtyDates()||$('#caseTiming')?.matches(':focus-within')))return;
+ render()
+}
 async function boot(){
  let raw;
  if(native){const init=await call('read');alarmReady=init.alarm;raw=init.data}
